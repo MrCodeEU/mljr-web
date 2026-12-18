@@ -7,7 +7,7 @@ require (
 	github.com/altcha-org/altcha-lib-go v1.0.0
 	github.com/dlclark/regexp2/v2 v2.2.2
 	github.com/go-ozzo/ozzo-validation/v4 v4.3.0
-	github.com/labstack/echo/v4 v4.16.2
+	github.com/labstack/echo/v4 v4.16.3
 	github.com/pocketbase/pocketbase v0.39.7
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/starfederation/datastar-go v1.2.2
