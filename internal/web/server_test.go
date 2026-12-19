@@ -72,3 +72,27 @@ func TestRenderToString(t *testing.T) {
 		t.Fatalf("RenderToString() = %q", got)
 	}
 }
+
+func TestRealIPBehindCaddy(t *testing.T) {
+	e := NewEcho()
+	cases := []struct {
+		name, peer, xff, want string
+	}{
+		// Caddy reaches the container through the Docker bridge and sets XFF.
+		{"caddy via docker bridge", "172.18.0.1:40000", "203.0.113.7", "203.0.113.7"},
+		// A client-sent value that Caddy appends to still yields the visitor.
+		{"spoofed entry before caddy's", "172.18.0.1:40000", "198.51.100.1, 203.0.113.7", "203.0.113.7"},
+		// A public peer is not a trusted proxy, so its XFF is ignored.
+		{"direct public client", "203.0.113.9:5000", "198.51.100.1", "203.0.113.9"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/", nil)
+			req.RemoteAddr = tc.peer
+			req.Header.Set(echo.HeaderXForwardedFor, tc.xff)
+			if got := e.NewContext(req, httptest.NewRecorder()).RealIP(); got != tc.want {
+				t.Errorf("RealIP() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
