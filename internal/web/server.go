@@ -12,6 +12,13 @@ import (
 func NewEcho() *echo.Echo {
 	e := echo.New()
 	e.HideBanner = true
+	// Caddy on the host proxies to the published container port, so the
+	// direct peer is a private Docker address and Caddy writes the client
+	// address into X-Forwarded-For (it trusts no upstream proxy, so a
+	// client-sent value is dropped). Echo 4.16.3 ignores the header unless
+	// an extractor is set; this one trusts only loopback, link-local and
+	// private peers, so c.RealIP() is the visitor and not Caddy.
+	e.IPExtractor = echo.ExtractIPFromXFFHeader()
 	e.HidePort = true
 
 	e.Use(middleware.Recover())
