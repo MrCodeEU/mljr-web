@@ -22,7 +22,7 @@ func fullPage(theme token.Theme, mode token.Mode, content g.Node) g.Node {
 			h.Head(
 				h.Meta(h.Charset("utf-8")),
 				h.Meta(h.Name("viewport"), h.Content("width=device-width,initial-scale=1")),
-				h.Link(h.Rel("stylesheet"), h.Href("/static/app.css?v=20260610-snake")),
+				h.Link(h.Rel("stylesheet"), h.Href("/static/app.css?v=20261121-swiss")),
 				h.Script(h.Type("module"), h.Src("/static/datastar.js")),
 			),
 			h.Body(

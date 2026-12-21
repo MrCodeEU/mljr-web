@@ -225,9 +225,12 @@ func componentCard(c *registry.Component) g.Node {
 			h.P(g.Attr("style", "color:var(--muted)"), g.Text(c.Summary)),
 			// Render each component in its own iframe so Motion, Datastar, and CSS
 			// are fully isolated — avoids missing Motion, style bleed, and scroll issues.
-			// data-attr reactively rebuilds src when $theme/$mode signals change.
+			// data-effect rebuilds src when $theme/$mode signals change.
 			g.El("iframe",
-				g.Attr("data-attr", fmt.Sprintf(`{"src":"/components/%s/preview?theme="+$theme+"&mode="+$mode}`, c.Slug)),
+				// Server-rendered default so the preview loads even before Datastar runs.
+				h.Src(fmt.Sprintf("/components/%s/preview?theme=swiss&mode=light", c.Slug)),
+				// Assign only on change: re-setting the same src reloads the frame.
+				g.Attr("data-effect", fmt.Sprintf(`const u="/components/%s/preview?theme="+$theme+"&mode="+$mode;el.getAttribute("src")!==u&&el.setAttribute("src",u)`, c.Slug)),
 				g.Attr("style", "width:100%;height:220px;border:none;border-radius:var(--radius);display:block;background:var(--bg)"),
 				g.Attr("loading", "lazy"),
 				g.Attr("scrolling", "no"),

@@ -1,6 +1,8 @@
 package web
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"io/fs"
 	"net/http"
 	"os"
@@ -23,7 +25,37 @@ func MountStatic(e *echo.Echo, embedded fs.FS, devPath string, dev bool) {
 	if err != nil {
 		panic(err)
 	}
-	e.GET("/static/*", echo.WrapHandler(http.StripPrefix("/static/", http.FileServer(http.FS(sub)))))
+	e.GET("/static/*", echo.WrapHandler(http.StripPrefix("/static/", cached(sub))))
+}
+
+// cached serves fsys with a short cache lifetime and a content ETag. Embedded
+// files have no modification time, so without these browsers cannot cache at
+// all. The lifetime is short because the file names are not versioned.
+func cached(fsys fs.FS) http.Handler {
+	etags := map[string]string{}
+	err := fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := fs.ReadFile(fsys, path)
+		if err != nil {
+			return err
+		}
+		sum := sha256.Sum256(data)
+		etags[path] = `"` + hex.EncodeToString(sum[:8]) + `"`
+		return nil
+	})
+	if err != nil {
+		panic(err)
+	}
+	files := http.FileServer(http.FS(fsys))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if etag, ok := etags[r.URL.Path]; ok {
+			w.Header().Set("Cache-Control", "public, max-age=300")
+			w.Header().Set("ETag", etag)
+		}
+		files.ServeHTTP(w, r)
+	})
 }
 
 // MountFonts serves the shared web fonts (ui/fonts) under /fonts/ with a long
