@@ -52,3 +52,19 @@ func TestSubpagesSplit(t *testing.T) {
 		}
 	}
 }
+
+// The live tools are listed on /tools only, not in the project catalogue.
+func TestHomeOmitsLiveTools(t *testing.T) {
+	d := hpdata.SiteData{GitHub: []hpdata.Project{
+		{ID: "plate", Name: "plate", Featured: true},
+		{ID: "zz-tool", Name: "zz-tool", Topics: []string{"live-tool"}},
+		{ID: "zz-featured-tool", Name: "zz-featured-tool", Featured: true, Topics: []string{"live-tool"}},
+	}}
+	var b strings.Builder
+	if err := Home(d, "en", AnalyticsConfig{}, homelab.Sample()).Render(&b); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(strings.ToLower(b.String()), "zz") {
+		t.Error("home still lists a live tool")
+	}
+}

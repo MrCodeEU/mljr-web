@@ -594,34 +594,23 @@ func (d SiteData) ProjectByID(id string) (Project, bool) {
 	return Project{}, false
 }
 
+// isLiveTool reports whether the project is a running tool listed on /tools.
+func (p Project) isLiveTool() bool {
+	for _, t := range p.Topics {
+		if strings.EqualFold(t, "live-tool") {
+			return true
+		}
+	}
+	return false
+}
+
 // FeaturedProjects returns projects marked featured, excluding meta-entries,
 // ordered by the curated "order" field (ascending, lower = shown first).
 func (d SiteData) FeaturedProjects() []Project {
 	var out []Project
 	for _, p := range d.GitHub {
-		if p.Featured && !strings.EqualFold(p.Name, "homepage") {
+		if p.Featured && !p.isLiveTool() && !strings.EqualFold(p.Name, "homepage") {
 			out = append(out, p)
-		}
-	}
-	sort.SliceStable(out, func(i, j int) bool {
-		if out[i].Order != out[j].Order {
-			return out[i].Order < out[j].Order
-		}
-		return out[i].Name < out[j].Name
-	})
-	return out
-}
-
-// LiveToolProjects returns projects tagged with the "live-tool" topic,
-// ordered by the curated "order" field.
-func (d SiteData) LiveToolProjects() []Project {
-	var out []Project
-	for _, p := range d.GitHub {
-		for _, t := range p.Topics {
-			if strings.EqualFold(t, "live-tool") {
-				out = append(out, p)
-				break
-			}
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool {
@@ -641,14 +630,7 @@ func (d SiteData) AllProjects() []Project {
 		if p.Featured || strings.EqualFold(p.Name, "homepage") {
 			continue
 		}
-		isLiveTool := false
-		for _, t := range p.Topics {
-			if strings.EqualFold(t, "live-tool") {
-				isLiveTool = true
-				break
-			}
-		}
-		if !isLiveTool {
+		if !p.isLiveTool() {
 			out = append(out, p)
 		}
 	}
