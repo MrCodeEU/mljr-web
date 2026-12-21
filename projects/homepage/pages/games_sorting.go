@@ -27,7 +27,7 @@ func Sorting(lang string, a AnalyticsConfig) g.Node {
 		special.ThemeToggleRoot(token.ThemeSwiss, token.ModeLight),
 		siteNavbar(lang),
 		h.Main(h.ID("main"), h.Class("game-page sub-page"),
-			subHead("/#playground", tr(lang, "Labor", "Lab"), 11,
+			subHead(tr(lang, "/de/lab", "/lab"), tr(lang, "Labor", "Lab"), 11,
 				h.H1(g.Text("Sorting Visualizer")),
 				h.P(h.Class("game-lede"), g.Text(i18n.T(lang, "games.sorting.lede"))),
 			),

@@ -149,7 +149,7 @@ func corePick(lang string) g.Node {
 	return h.Span(h.Class("core-pick"), g.Text(tr(lang, "★ Kernprojekt", "★ Core pick")))
 }
 
-func catalogueSection(p swiss.SectionProps, featured, rest, tools []hpdata.Project, lang string) g.Node {
+func catalogueSection(p swiss.SectionProps, featured, rest []hpdata.Project, lang string) g.Node {
 	p.Note = tr(lang, "Tafeln für Hauptprojekte, Kleintafeln und Verzeichnis für den Rest.", "Plates for the main projects, small plates and an index for the rest.")
 	gal := func(pr hpdata.Project, aspect string) g.Node {
 		return swiss.Gallery(swiss.GalleryProps{
@@ -198,24 +198,6 @@ func catalogueSection(p swiss.SectionProps, featured, rest, tools []hpdata.Proje
 				tabLead(tr(lang, "Tafel wählen", "Pick a plate"), len(featured)), g.Group(tabs)),
 			g.Group(plates),
 		))
-	}
-
-	// Live tools: small cells that open the running tool.
-	if len(tools) > 0 {
-		nodes = append(nodes, swiss.Cell(swiss.CellProps{Variant: "ink", Attrs: []g.Node{h.Class("cat-head")}},
-			swiss.Kicker(tr(lang, "Werkzeuge · im Browser nutzbar", "Tools · usable in the browser"), g.Text("● Live")),
-		))
-		for i, t := range tools {
-			nodes = append(nodes, swiss.Cell(swiss.CellProps{Span: 9 / min(len(tools), 3)},
-				swiss.Kicker(fmt.Sprintf("%s. %s", string(rune('A'+i)), tr(lang, "Werkzeug", "Tool")), g.Text("● Live")),
-				h.H3(h.Class("cell-title"), g.Text(friendlyName(t.Name))),
-				h.P(h.Class("cell-text"), g.Text(truncate(t.DescFor(lang), 160))),
-				h.Div(h.Class("cat-links cell-foot"),
-					swiss.BtnLink(t.LiveURL(), true, []g.Node{g.Attr("target", "_blank"), g.Attr("rel", "noopener")}, g.Text(tr(lang, "Öffnen ↗", "Open ↗"))),
-					g.If(t.URL != "", swiss.BtnLink(t.URL, false, []g.Node{g.Attr("target", "_blank"), g.Attr("rel", "noopener noreferrer")}, g.Text(i18n.T(lang, "projects.source")))),
-				),
-			))
-		}
 	}
 
 	// Rest: the first three as picture cards, the others as a folding index.
