@@ -32,7 +32,7 @@ func ComponentPreview(c *registry.Component, props map[string]string, theme toke
 			h.Head(
 				h.Meta(h.Charset("utf-8")),
 				h.Meta(h.Name("viewport"), h.Content("width=device-width,initial-scale=1")),
-				h.Link(h.Rel("stylesheet"), h.Href("/static/app.css?v=20260610-snake")),
+				h.Link(h.Rel("stylesheet"), h.Href("/static/app.css?v=20261121-swiss")),
 				h.Script(g.Raw(seedScript)),
 				h.Script(h.Type("module"), h.Src("/static/datastar.js")),
 				h.Script(h.Src("/static/motion.min.js")),
