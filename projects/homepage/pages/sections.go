@@ -67,6 +67,13 @@ func heroSection(p swiss.SectionProps, d hpdata.SiteData, lang string) g.Node {
 				swiss.Kicker(b.Status.Label, g.Text("Live")),
 				h.P(h.Class("hero-credo"), g.Text(b.Status.Value)),
 				h.P(h.Class("hero-credo-sub"), g.Text(b.Status.Sub)),
+				// EURid finalist badge (negative variant, made for dark grounds).
+				h.A(h.Class("hero-award"), h.Href(tr(lang, "https://eurid.eu/de/news/meet-the-2026-eu-web-awards-finalists/", "https://eurid.eu/en/news/meet-the-2026-eu-web-awards-finalists/")),
+					g.Attr("target", "_blank"), g.Attr("rel", "noopener noreferrer"),
+					h.Img(h.Src("/static/img/eu-webawards-finalist-2026.svg"), h.Width("598"), h.Height("150"),
+						h.Alt(tr(lang, ".eu Web Awards 2026: Finalist, Kategorie People's Choice", ".eu Web Awards 2026: Finalist, People's Choice"))),
+					swiss.Micro(g.Text(tr(lang, "Finalist · People's Choice ↗", "Finalist · People's Choice ↗"))),
+				),
 				swiss.Micro(h.Class("hero-scroll"), g.Text(tr(lang, "Scrollen ↓ zum Zerlegen", "Scroll ↓ to disassemble"))),
 			),
 			g.If(li.Profile.PhotoURL != "", h.Div(h.Class("hero-photo"),

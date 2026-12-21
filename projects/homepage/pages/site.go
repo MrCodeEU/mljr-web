@@ -206,7 +206,10 @@ const homeCSS = `
 .hero-block [data-component="swiss-kicker"] [data-slot="aside"] { color: inherit; }
 .hero-credo { margin: 0; font-weight: 800; font-size: clamp(1.05rem, .95rem + .6vw, 1.5rem); line-height: 1.15; }
 .hero-credo-sub { margin: 0; opacity: .85; font-size: .9rem; }
-.hero-scroll { border-top: 1px solid currentColor; padding-top: .5rem; margin-top: auto; }
+.hero-award { display: flex; flex-direction: column; gap: .25rem; margin-top: auto; padding-top: .75rem; color: inherit; text-decoration: none; }
+.hero-award img { width: 100%; max-width: 20rem; height: auto; }
+.hero-award:hover [data-component], .hero-award:focus-visible [data-component] { text-decoration: underline; }
+.hero-scroll { border-top: 1px solid currentColor; padding-top: .5rem; }
 .hero-photo { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-top: 1px solid var(--ink); }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; position: absolute; inset: 0; }
 .hero-photo-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; gap: .5rem; padding: .45rem .6rem; background: var(--bg); border-top: 1px solid var(--ink); }
