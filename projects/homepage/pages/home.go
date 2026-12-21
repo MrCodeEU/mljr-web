@@ -41,45 +41,19 @@ func Home(d hpdata.SiteData, lang string, a AnalyticsConfig, hl homelab.Snapshot
 		"Portfolio von Michael Reinegger: Dipl.-Ing. Netzwerke & IT-Sicherheit (JKU Linz), Go, selbst gehostete Infrastruktur, Projekte, Laufbahn und ein Zero-Trust-Homelab live.",
 		"Portfolio of Michael Reinegger: Dipl.-Ing. in Networks & IT Security (JKU Linz), Go, self-hosted infrastructure, projects, career and a live zero-trust homelab.")
 	ogURL := tr(lang, "https://mljr.eu/de/", "https://mljr.eu/")
-	headExtra := append([]g.Node{
-		g.El("style", g.Raw(homepageCSS+homeCSS+chartCSS+netCSS+careerMapCSS+leitstandCSS+hoodCSS+contactCSS+bewegungCSS+catalogueCSS+tabsCSS+labCSS+skillsCSS)),
-		h.Script(h.Type("application/ld+json"), g.Raw(personJSONLD)),
-		g.El("meta", g.Attr("property", "og:title"), g.Attr("content", title)),
-		g.El("meta", g.Attr("property", "og:description"), g.Attr("content", ogDescription)),
-		g.El("meta", g.Attr("property", "og:type"), g.Attr("content", "website")),
-		g.El("meta", g.Attr("property", "og:url"), g.Attr("content", ogURL)),
-		g.El("meta", g.Attr("property", "og:locale"), g.Attr("content", tr(lang, "de_AT", "en_US"))),
-		g.El("meta", g.Attr("property", "og:image"), g.Attr("content", "https://mljr.eu/assets/portfolio/mljr-web/0.webp")),
-		g.El("meta", g.Attr("name", "twitter:card"), g.Attr("content", "summary_large_image")),
-		g.El("meta", g.Attr("name", "twitter:title"), g.Attr("content", title)),
-		g.El("meta", g.Attr("name", "twitter:description"), g.Attr("content", ogDescription)),
-		g.El("meta", g.Attr("name", "twitter:image"), g.Attr("content", "https://mljr.eu/assets/portfolio/mljr-web/0.webp")),
-	}, AnalyticsHead(a)...)
+	headExtra := sheetHead(lang, title, ogDescription, ogURL, a)
 
 	all := []homeSection{
 		{"hero", "Identität", "Identity", func(p swiss.SectionProps) g.Node { return heroSection(p, d, lang) }},
 		{"projects", "Werkkatalog", "Catalogue", func(p swiss.SectionProps) g.Node { return catalogueSection(p, featured, rest, liveTools, lang) }},
 		{"homelab", "Heimnetz", "Homelab", func(p swiss.SectionProps) g.Node { return homelabSection(p, hl, d.ContentFor(lang).Migration, lang) }},
-		{"playground", "Labor", "Kinetic Lab", func(p swiss.SectionProps) g.Node { return labSection(p, lang) }},
-		{"opensource", "Quelltext", "Open Source", func(p swiss.SectionProps) g.Node { return githubSection(p, d, lang) }},
 		{"experience", "Laufbahn", "Career Network", func(p swiss.SectionProps) g.Node { return careerSection(p, d, lang) }},
 		{"papers", "Schriften", "Papers", func(p swiss.SectionProps) g.Node { return papersSection(p, d, lang) }},
-		{"activity", "Bewegung", "Training", func(p swiss.SectionProps) g.Node { return stravaSection(p, d, lang) }},
 		{"skills", "Kompetenzen", "Skills", func(p swiss.SectionProps) g.Node { return skillsSection(p, d, lang) }},
-		{"under-the-hood", "Maschinenraum", "Under the Hood", func(p swiss.SectionProps) g.Node { return codeShowcaseSection(p, lang) }},
+		{"anschluesse", "Anschlüsse", "Connections", func(p swiss.SectionProps) g.Node { return connectionsSection(p, lang) }},
 		{"contact", "Kontakt", "Contact", func(p swiss.SectionProps) g.Node { return contactSection(p, d.ContentFor(lang).Contact, lang) }},
 	}
-	var nodes []g.Node
-	var items []swiss.NavItem
-	for _, s := range all {
-		num := fmt.Sprintf("%02d", len(items))
-		n := s.render(swiss.SectionProps{ID: s.id, Num: num, Title: s.de, Sub: s.en, Field: sectionField[s.id], AnchorExtra: bauhausMark(len(items))})
-		if n == nil {
-			continue
-		}
-		nodes = append(nodes, n)
-		items = append(items, swiss.NavItem{ID: s.id, Num: num, Label: s.de, Sub: s.en})
-	}
+	nodes, items := renderSheet(all)
 	nav := swiss.ColophonProps{
 		Brand:     "mljr.eu",
 		BrandSub:  "— Michael Reinegger · Linz (AT)",
@@ -114,7 +88,44 @@ func Home(d hpdata.SiteData, lang string, a AnalyticsConfig, hl homelab.Snapshot
 		overlay.Toaster(overlay.ToasterProps{}),
 		overlay.Portal("portal"),
 		h.Script(g.Raw(tabsJS)),
+		h.Script(g.Raw(movedAnchorsJS)),
 	)
+}
+
+// renderSheet numbers the sections in order, skipping empty ones, and returns
+// them with their ruler entries.
+func renderSheet(all []homeSection) (nodes []g.Node, items []swiss.NavItem) {
+	for _, s := range all {
+		num := fmt.Sprintf("%02d", len(items))
+		n := s.render(swiss.SectionProps{ID: s.id, Num: num, Title: s.de, Sub: s.en, Field: sectionField[s.id], AnchorExtra: bauhausMark(len(items))})
+		if n == nil {
+			continue
+		}
+		nodes = append(nodes, n)
+		items = append(items, swiss.NavItem{ID: s.id, Num: num, Label: s.de, Sub: s.en})
+	}
+	return nodes, items
+}
+
+// sheetHead is the <head> of every page built from homepage sections.
+func sheetHead(lang, title, description, url string, a AnalyticsConfig) []g.Node {
+	meta := func(k, name, content string) g.Node {
+		return g.El("meta", g.Attr(k, name), g.Attr("content", content))
+	}
+	return append([]g.Node{
+		g.El("style", g.Raw(homepageCSS+homeCSS+chartCSS+netCSS+careerMapCSS+leitstandCSS+hoodCSS+contactCSS+bewegungCSS+catalogueCSS+tabsCSS+labCSS+skillsCSS+connectionsCSS)),
+		h.Script(h.Type("application/ld+json"), g.Raw(personJSONLD)),
+		meta("property", "og:title", title),
+		meta("property", "og:description", description),
+		meta("property", "og:type", "website"),
+		meta("property", "og:url", url),
+		meta("property", "og:locale", tr(lang, "de_AT", "en_US")),
+		meta("property", "og:image", "https://mljr.eu/assets/portfolio/mljr-web/0.webp"),
+		meta("name", "twitter:card", "summary_large_image"),
+		meta("name", "twitter:title", title),
+		meta("name", "twitter:description", description),
+		meta("name", "twitter:image", "https://mljr.eu/assets/portfolio/mljr-web/0.webp"),
+	}, AnalyticsHead(a)...)
 }
 
 // personJSONLD tells search engines who the site is about (schema.org Person).

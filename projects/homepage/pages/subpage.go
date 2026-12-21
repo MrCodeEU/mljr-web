@@ -76,7 +76,7 @@ html.embedded .sub-body { padding: .75rem; }
 func NotFound(lang string, a AnalyticsConfig) g.Node {
 	links := []struct{ href, de, en string }{
 		{"/#projects", "Werkkatalog", "Catalogue"},
-		{"/#playground", "Kinetisches Labor", "Kinetic Lab"},
+		{"/lab", "Kinetisches Labor", "Kinetic Lab"},
 		{"/#experience", "Laufbahn", "Career"},
 		{"/#contact", "Kontakt", "Contact"},
 	}

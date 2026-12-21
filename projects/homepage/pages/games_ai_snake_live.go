@@ -41,7 +41,7 @@ func AISnakeLive(lang string, a AnalyticsConfig) g.Node {
 		special.ThemeToggleRoot(token.ThemeSwiss, token.ModeLight),
 		siteNavbar(lang),
 		h.Main(h.ID("main"), h.Class("game-page sub-page"),
-			subHead("/#playground", tr(lang, "Labor", "Lab"), 1,
+			subHead(tr(lang, "/de/lab", "/lab"), tr(lang, "Labor", "Lab"), 1,
 				h.H1(g.Text("AI Snake Live")),
 				h.P(h.Class("game-lede"), g.Text(t("games.ai_snake_live.lede"))),
 			),

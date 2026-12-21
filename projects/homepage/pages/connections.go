@@ -1,0 +1,134 @@
+package pages
+
+import (
+	"fmt"
+
+	g "maragu.dev/gomponents"
+	h "maragu.dev/gomponents/html"
+
+	hpdata "mljr-web/projects/homepage/data"
+	"mljr-web/ui/layout"
+	"mljr-web/ui/overlay"
+	"mljr-web/ui/special"
+	"mljr-web/ui/swiss"
+	"mljr-web/ui/token"
+)
+
+// Anschlüsse: the homepage section that leads to the subpages, and the
+// subpages themselves. They are fixed pages, not project data.
+
+// connection is one subpage reachable from the homepage.
+type connection struct {
+	path, de, en, textDE, textEN string
+}
+
+var connections = []connection{
+	{"/lab", "Labor", "Kinetic Lab", "Spielbare Experimente und wie diese Seite gebaut ist.", "Playable experiments and how this site is built."},
+	{"/activity", "Protokoll", "Activity log", "Training und Open-Source-Aktivität.", "Training and open-source activity."},
+}
+
+func (c connection) href(lang string) string { return tr(lang, "/de"+c.path, c.path) }
+
+func connectionsSection(p swiss.SectionProps, lang string) g.Node {
+	rows := make([]g.Node, len(connections))
+	for i, c := range connections {
+		rows[i] = h.Li(h.A(h.Class("conn-row"), h.Href(c.href(lang)),
+			h.Span(h.Class("conn-track"), g.Text(fmt.Sprintf("%s %d", tr(lang, "Gleis", "Track"), i+1))),
+			h.Span(h.Class("conn-name"), g.Text(tr(lang, c.de, c.en))),
+			h.Span(h.Class("conn-text"), g.Text(tr(lang, c.textDE, c.textEN))),
+			h.Span(h.Class("conn-arrow"), g.Attr("aria-hidden", "true"), g.Text("→")),
+		))
+	}
+	return swiss.Section(p, h.Ul(h.Class("conn"), g.Attr("data-noscatter", ""), g.Group(rows)))
+}
+
+const connectionsCSS = `
+/* subpage intro: share the column lines of the sections below it */
+main > .conn-intro { margin: 0; }
+.conn-intro .sub-head { padding-left: var(--swiss-pad); }
+.conn { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; }
+.conn li + li { border-top: 1px solid var(--ink); }
+.conn-row { display: grid; grid-template-columns: 6rem minmax(10rem, 18rem) minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; padding: 1.5rem var(--swiss-pad); color: inherit; text-decoration: none; }
+.conn-track { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+.conn-name { font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.conn-arrow { font-size: 2.5rem; font-weight: 900; line-height: 1; }
+.conn-row:hover, .conn-row:focus-visible { background: var(--act); color: var(--act-fg); }
+.conn-row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+@media (max-width: 768px) {
+  .conn-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: .5rem; }
+  .conn-track, .conn-name, .conn-text { grid-column: 1; }
+  .conn-arrow { grid-column: 2; grid-row: 1 / span 3; }
+}
+`
+
+// movedAnchorsJS keeps old links working: the server never sees the fragment,
+// so sections that moved to a subpage are forwarded in the browser.
+const movedAnchorsJS = `(function(){
+  var to = {'#playground':'/lab','#under-the-hood':'/lab','#opensource':'/activity','#activity':'/activity'}[location.hash];
+  if (to) location.replace((document.documentElement.lang === 'de' ? '/de' : '') + to + location.hash);
+})();`
+
+// Lab is /lab: the playable experiments and the code behind the site.
+func Lab(lang string, a AnalyticsConfig) g.Node {
+	return subSheet(connections[0], lang, a, []homeSection{
+		{"playground", "Labor", "Kinetic Lab", func(p swiss.SectionProps) g.Node { return labSection(p, lang) }},
+		{"under-the-hood", "Maschinenraum", "Under the Hood", func(p swiss.SectionProps) g.Node { return codeShowcaseSection(p, lang) }},
+	})
+}
+
+// Activity is /activity: open-source and training numbers.
+func Activity(d hpdata.SiteData, lang string, a AnalyticsConfig) g.Node {
+	return subSheet(connections[1], lang, a, []homeSection{
+		{"opensource", "Quelltext", "Open Source", func(p swiss.SectionProps) g.Node { return githubSection(p, d, lang) }},
+		{"activity", "Bewegung", "Training", func(p swiss.SectionProps) g.Node { return stravaSection(p, d, lang) }},
+	})
+}
+
+func subSheet(c connection, lang string, a AnalyticsConfig, all []homeSection) g.Node {
+	home := tr(lang, "/de/", "/")
+	name, text := tr(lang, c.de, c.en), tr(lang, c.textDE, c.textEN)
+	title := name + " - Michael Reinegger"
+	nodes, items := renderSheet(all)
+	nav := swiss.ColophonProps{
+		BrandHref: home,
+		Brand:     "mljr.eu",
+		BrandSub:  "— " + name,
+		Items:     items,
+		Primary:   sitePrimary(lang, false),
+		Actions:   siteActions(lang),
+		PageID:    "page",
+		SkipLabel: tr(lang, "Zum Inhalt springen", "Skip to content"),
+	}
+	return layout.PageShell(
+		layout.PageProps{
+			Title:       title,
+			Description: text,
+			Theme:       token.ThemeSwiss,
+			AutoMode:    true,
+			LockTheme:   true,
+			Mode:        token.ModeLight,
+			Lang:        lang,
+			HeadExtra:   sheetHead(lang, title, text, "https://mljr.eu"+c.href(lang), a),
+		},
+		special.ThemeToggleRoot(token.ThemeSwiss, token.ModeLight),
+		swiss.Colophon(nav),
+		h.Div(h.ID("page"),
+			swiss.Page("sheet",
+				h.Main(h.ID("main"),
+					h.Div(h.Class("sub-page conn-intro"),
+						subHead(home+"#anschluesse", tr(lang, "Anschlüsse", "Connections"), 3,
+							h.H1(g.Text(name)),
+							h.P(h.Class("sub-lede"), g.Text(text)),
+						),
+					),
+					g.Group(nodes),
+				),
+			),
+			siteFooter(lang),
+		),
+		swiss.Register(nav),
+		overlay.Toaster(overlay.ToasterProps{}),
+		overlay.Portal("portal"),
+		h.Script(g.Raw(tabsJS)),
+	)
+}

@@ -1,0 +1,40 @@
+package pages
+
+import (
+	"strings"
+	"testing"
+
+	hpdata "mljr-web/projects/homepage/data"
+	"mljr-web/projects/homepage/homelab"
+)
+
+func TestSubpagesSplit(t *testing.T) {
+	var d hpdata.SiteData
+	str := func(f func(*strings.Builder) error) string {
+		var b strings.Builder
+		if err := f(&b); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
+	home := str(func(b *strings.Builder) error { return Home(d, "en", AnalyticsConfig{}, homelab.Sample()).Render(b) })
+	lab := str(func(b *strings.Builder) error { return Lab("en", AnalyticsConfig{}).Render(b) })
+	act := str(func(b *strings.Builder) error { return Activity(d, "de", AnalyticsConfig{}).Render(b) })
+
+	for _, id := range []string{"playground", "opensource", "activity", "under-the-hood"} {
+		if strings.Contains(home, `<section id="`+id+`"`) {
+			t.Errorf("home still renders section %q", id)
+		}
+	}
+	for page, want := range map[string][]string{
+		home: {`id="anschluesse"`, `href="/lab"`, `href="/activity"`},
+		lab:  {`id="playground"`, `id="under-the-hood"`, `<h1`},
+		act:  {`id="opensource"`, `<h1`},
+	} {
+		for _, w := range want {
+			if !strings.Contains(page, w) {
+				t.Errorf("missing %q", w)
+			}
+		}
+	}
+}
