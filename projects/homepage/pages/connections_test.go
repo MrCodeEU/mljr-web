@@ -28,8 +28,8 @@ func TestSubpagesSplit(t *testing.T) {
 	}
 	for page, want := range map[string][]string{
 		home: {`id="anschluesse"`, `href="/lab"`, `href="/activity"`},
-		lab:  {`id="playground"`, `id="under-the-hood"`, `<h1`},
-		act:  {`id="opensource"`, `<h1`},
+		lab:  {`href="/activity"`, `id="playground"`, `id="under-the-hood"`, `<h1`},
+		act:  {`href="/de/lab"`, `id="opensource"`, `<h1`},
 	} {
 		for _, w := range want {
 			if !strings.Contains(page, w) {

@@ -31,21 +31,31 @@ func (c connection) href(lang string) string { return tr(lang, "/de"+c.path, c.p
 
 func connectionsSection(p swiss.SectionProps, lang string) g.Node {
 	rows := make([]g.Node, len(connections))
-	for i, c := range connections {
-		rows[i] = h.Li(h.A(h.Class("conn-row"), h.Href(c.href(lang)),
-			h.Span(h.Class("conn-track"), g.Text(fmt.Sprintf("%s %d", tr(lang, "Gleis", "Track"), i+1))),
-			h.Span(h.Class("conn-name"), g.Text(tr(lang, c.de, c.en))),
-			h.Span(h.Class("conn-text"), g.Text(tr(lang, c.textDE, c.textEN))),
-			h.Span(h.Class("conn-arrow"), g.Attr("aria-hidden", "true"), g.Text("→")),
-		))
+	for i := range connections {
+		rows[i] = connectionRow(i, lang)
 	}
 	return swiss.Section(p, h.Ul(h.Class("conn"), g.Attr("data-noscatter", ""), g.Group(rows)))
+}
+
+func connectionRow(i int, lang string) g.Node {
+	c := connections[i]
+	return h.Li(h.A(h.Class("conn-row"), h.Href(c.href(lang)),
+		h.Span(h.Class("conn-track"), g.Text(fmt.Sprintf("%s %d", tr(lang, "Gleis", "Track"), i+1))),
+		h.Span(h.Class("conn-name"), g.Text(tr(lang, c.de, c.en))),
+		h.Span(h.Class("conn-text"), g.Text(tr(lang, c.textDE, c.textEN))),
+		h.Span(h.Class("conn-arrow"), g.Attr("aria-hidden", "true"), g.Text("→")),
+	))
 }
 
 const connectionsCSS = `
 /* subpage intro: share the column lines of the sections below it */
 main > .conn-intro { margin: 0; }
 .conn-intro .sub-head { padding-left: var(--swiss-pad); }
+.conn-intro > .conn-other { grid-column: span 9; align-self: end; border-top: 1px solid var(--ink); }
+.conn-other .conn-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: .5rem; }
+.conn-other .conn-track, .conn-other .conn-name, .conn-other .conn-text { grid-column: 1; }
+.conn-other .conn-arrow { grid-column: 2; grid-row: 1 / span 3; }
+@media (max-width: 1024px) { .conn-intro > .conn-other { grid-column: auto; } }
 .conn { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; }
 .conn li + li { border-top: 1px solid var(--ink); }
 .conn-row { display: grid; grid-template-columns: 6rem minmax(10rem, 18rem) minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; padding: 1.5rem var(--swiss-pad); color: inherit; text-decoration: none; }
@@ -89,6 +99,12 @@ func subSheet(c connection, lang string, a AnalyticsConfig, all []homeSection) g
 	name, text := tr(lang, c.de, c.en), tr(lang, c.textDE, c.textEN)
 	title := name + " - Michael Reinegger"
 	nodes, items := renderSheet(all)
+	var others []g.Node
+	for i, other := range connections {
+		if other.path != c.path {
+			others = append(others, connectionRow(i, lang))
+		}
+	}
 	nav := swiss.ColophonProps{
 		BrandHref: home,
 		Brand:     "mljr.eu",
@@ -120,6 +136,7 @@ func subSheet(c connection, lang string, a AnalyticsConfig, all []homeSection) g
 							h.H1(g.Text(name)),
 							h.P(h.Class("sub-lede"), g.Text(text)),
 						),
+						h.Ul(h.Class("conn conn-other"), g.Group(others)),
 					),
 					g.Group(nodes),
 				),
