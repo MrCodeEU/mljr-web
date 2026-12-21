@@ -25,6 +25,8 @@ type connection struct {
 var connections = []connection{
 	{"/lab", "Labor", "Kinetic Lab", "Spielbare Experimente und wie diese Seite gebaut ist.", "Playable experiments and how this site is built."},
 	{"/activity", "Protokoll", "Activity log", "Training und Open-Source-Aktivität.", "Training and open-source activity."},
+	{"/notes", "Notizen", "Notes", "Feldnotizen aus dem Homelab und aus Projekten.", "Field notes from the homelab and from projects."},
+	{"/tools", "Werkzeuge", "Tools", "Kleine Werkzeuge, direkt im Browser benutzbar.", "Small tools you can use right in the browser."},
 }
 
 func (c connection) href(lang string) string { return tr(lang, "/de"+c.path, c.path) }
@@ -34,28 +36,59 @@ func connectionsSection(p swiss.SectionProps, lang string) g.Node {
 	for i := range connections {
 		rows[i] = connectionRow(i, lang)
 	}
-	return swiss.Section(p, h.Ul(h.Class("conn"), g.Attr("data-noscatter", ""), g.Group(rows)))
+	return rowSection(p, rows)
 }
 
 func connectionRow(i int, lang string) g.Node {
 	c := connections[i]
-	return h.Li(h.A(h.Class("conn-row"), h.Href(c.href(lang)),
-		h.Span(h.Class("conn-track"), g.Text(fmt.Sprintf("%s %d", tr(lang, "Gleis", "Track"), i+1))),
-		h.Span(h.Class("conn-name"), g.Text(tr(lang, c.de, c.en))),
-		h.Span(h.Class("conn-text"), g.Text(tr(lang, c.textDE, c.textEN))),
-		h.Span(h.Class("conn-arrow"), g.Attr("aria-hidden", "true"), g.Text("→")),
+	return row(fmt.Sprintf("%s %d", tr(lang, "Gleis", "Track"), i+1), tr(lang, c.de, c.en), tr(lang, c.textDE, c.textEN), c.href(lang), "→")
+}
+
+// row is one large clickable line: underlined name plus an arrow.
+func row(label, name, text, href, arrow string) g.Node {
+	return h.Li(h.A(h.Class("conn-row"), h.Href(href),
+		h.Span(h.Class("conn-track"), g.Text(label)),
+		h.Span(h.Class("conn-name"), g.Text(name)),
+		h.Span(h.Class("conn-text"), g.Text(text)),
+		h.Span(h.Class("conn-arrow"), g.Attr("aria-hidden", "true"), g.Text(arrow)),
 	))
+}
+
+func rowSection(p swiss.SectionProps, rows []g.Node) g.Node {
+	return swiss.Section(p, h.Ul(h.Class("conn"), g.Attr("data-noscatter", ""), g.Group(rows)))
+}
+
+// Notes is /notes: the index of field notes.
+func Notes(lang string, a AnalyticsConfig) g.Node {
+	rows := []g.Node{
+		row("OpenZiti", tr(lang, "Von Tailscale zu OpenZiti", "From Tailscale to OpenZiti"),
+			tr(lang, "Wie das Homelab auf ein Zero-Trust-Overlay umgezogen ist.", "How the homelab moved to a zero-trust overlay."),
+			tr(lang, "/de/notes/zero-trust", "/notes/zero-trust"), "→"),
+	}
+	return subSheet(connections[2], lang, a, []homeSection{
+		{"notes", "Feldnotizen", "Field notes", func(p swiss.SectionProps) g.Node { return rowSection(p, rows) }},
+	})
+}
+
+// Tools is /tools: the small apps running on their own subdomains.
+func Tools(lang string, a AnalyticsConfig) g.Node {
+	rows := []g.Node{
+		row("regex", "Regex Lab", tr(lang, "Reguläre Ausdrücke live testen.", "Test regular expressions live."), "https://regex.mljr.eu", "↗"),
+		row("cron", "Cron Explorer", tr(lang, "Cron-Ausdrücke lesen und die nächsten Läufe sehen.", "Read cron expressions and preview the next runs."), "https://cron.mljr.eu", "↗"),
+		row("codec", "Codec", tr(lang, "Hashes sowie Base64-, URL- und HTML-Kodierung.", "Hashes plus Base64, URL and HTML encoding."), "https://codec.mljr.eu", "↗"),
+	}
+	return subSheet(connections[3], lang, a, []homeSection{
+		{"tools", "Im Browser", "In the browser", func(p swiss.SectionProps) g.Node { return rowSection(p, rows) }},
+	})
 }
 
 const connectionsCSS = `
 /* subpage intro: share the column lines of the sections below it */
 main > .conn-intro { margin: 0; }
 .conn-intro .sub-head { padding-left: var(--swiss-pad); }
-.conn-intro > .conn-other { grid-column: span 9; align-self: end; border-top: 1px solid var(--ink); }
-.conn-other .conn-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: .5rem; }
-.conn-other .conn-track, .conn-other .conn-name, .conn-other .conn-text { grid-column: 1; }
-.conn-other .conn-arrow { grid-column: 2; grid-row: 1 / span 3; }
-@media (max-width: 1024px) { .conn-intro > .conn-other { grid-column: auto; } }
+.conn-intro .bh { display: none; }
+.conn-intro h1 { margin: 0 0 .5rem; font-size: clamp(2.2rem, 1rem + 3vw, 4rem); font-weight: 900; line-height: .95; letter-spacing: -.035em; }
+@media (max-width: 1024px) { .conn-intro .sub-body { padding-inline: var(--swiss-pad); } }
 .conn { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; }
 .conn li + li { border-top: 1px solid var(--ink); }
 .conn-row { display: grid; grid-template-columns: 6rem minmax(10rem, 18rem) minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; padding: 1.5rem var(--swiss-pad); color: inherit; text-decoration: none; }
@@ -98,13 +131,17 @@ func subSheet(c connection, lang string, a AnalyticsConfig, all []homeSection) g
 	home := tr(lang, "/de/", "/")
 	name, text := tr(lang, c.de, c.en), tr(lang, c.textDE, c.textEN)
 	title := name + " - Michael Reinegger"
-	nodes, items := renderSheet(all)
-	var others []g.Node
-	for i, other := range connections {
-		if other.path != c.path {
-			others = append(others, connectionRow(i, lang))
+	// every subpage ends with the other tracks, so none is a dead end
+	all = append(all, homeSection{"anschluesse", "Anschlüsse", "Connections", func(p swiss.SectionProps) g.Node {
+		var rows []g.Node
+		for i, other := range connections {
+			if other.path != c.path {
+				rows = append(rows, connectionRow(i, lang))
+			}
 		}
-	}
+		return rowSection(p, rows)
+	}})
+	nodes, items := renderSheet(all)
 	nav := swiss.ColophonProps{
 		BrandHref: home,
 		Brand:     "mljr.eu",
@@ -132,11 +169,11 @@ func subSheet(c connection, lang string, a AnalyticsConfig, all []homeSection) g
 			swiss.Page("sheet",
 				h.Main(h.ID("main"),
 					h.Div(h.Class("sub-page conn-intro"),
-						subHead(home+"#anschluesse", tr(lang, "Anschlüsse", "Connections"), 3,
+						subHead(home+"#anschluesse", tr(lang, "Anschlüsse", "Connections"), 3),
+						h.Div(h.Class("sub-body"),
 							h.H1(g.Text(name)),
 							h.P(h.Class("sub-lede"), g.Text(text)),
 						),
-						h.Ul(h.Class("conn conn-other"), g.Group(others)),
 					),
 					g.Group(nodes),
 				),

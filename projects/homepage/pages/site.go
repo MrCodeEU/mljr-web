@@ -118,6 +118,8 @@ func siteFooter(lang string) g.Node {
 				link{tr(lang, "Labor", "Kinetic Lab"), connections[0].href(lang), false},
 				link{t("footer.homelab"), "/#homelab", false},
 				link{tr(lang, "Protokoll", "Activity log"), connections[1].href(lang), false},
+				link{tr(lang, "Notizen", "Notes"), connections[2].href(lang), false},
+				link{tr(lang, "Werkzeuge", "Tools"), connections[3].href(lang), false},
 				link{t("nav.skills"), "/#skills", false},
 			),
 			col(t("footer.elsewhere_title"),

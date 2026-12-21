@@ -21,6 +21,20 @@ func TestSubpagesSplit(t *testing.T) {
 	lab := str(func(b *strings.Builder) error { return Lab("en", AnalyticsConfig{}).Render(b) })
 	act := str(func(b *strings.Builder) error { return Activity(d, "de", AnalyticsConfig{}).Render(b) })
 
+	notes := str(func(b *strings.Builder) error { return Notes("de", AnalyticsConfig{}).Render(b) })
+	tools := str(func(b *strings.Builder) error { return Tools("en", AnalyticsConfig{}).Render(b) })
+	for page, want := range map[string][]string{
+		home:  {`href="/notes"`, `href="/tools"`},
+		notes: {`<h1`, `href="/de/notes/zero-trust"`, `href="/de/tools"`},
+		tools: {`<h1`, `href="https://regex.mljr.eu"`, `href="https://cron.mljr.eu"`, `href="https://codec.mljr.eu"`},
+	} {
+		for _, w := range want {
+			if !strings.Contains(page, w) {
+				t.Errorf("missing %q", w)
+			}
+		}
+	}
+
 	for _, id := range []string{"playground", "opensource", "activity", "under-the-hood"} {
 		if strings.Contains(home, `<section id="`+id+`"`) {
 			t.Errorf("home still renders section %q", id)
