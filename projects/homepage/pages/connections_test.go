@@ -26,7 +26,8 @@ func TestSubpagesSplit(t *testing.T) {
 	for page, want := range map[string][]string{
 		home:  {`href="/notes"`, `href="/tools"`},
 		notes: {`<h1`, `href="/de/notes/zero-trust"`, `href="/de/tools"`},
-		tools: {`<h1`, `href="https://regex.mljr.eu"`, `href="https://cron.mljr.eu"`, `href="https://codec.mljr.eu"`},
+		tools: {`<h1`, `href="https://regex.mljr.eu"`, `href="https://cron.mljr.eu"`, `href="https://codec.mljr.eu"`,
+			`href="https://github.com/MrCodeEU/mljr-web/tree/main/projects/regex"`, `href="https://github.com/MrCodeEU/mljr-web/tree/main/projects/cron"`, `href="https://github.com/MrCodeEU/mljr-web/tree/main/projects/codec"`},
 	} {
 		for _, w := range want {
 			if !strings.Contains(page, w) {

@@ -46,12 +46,27 @@ func connectionRow(i int, lang string) g.Node {
 
 // row is one large clickable line: underlined name plus an arrow.
 func row(label, name, text, href, arrow string) g.Node {
-	return h.Li(h.A(h.Class("conn-row"), h.Href(href),
+	return h.Li(rowLink(label, name, text, href, arrow))
+}
+
+func rowLink(label, name, text, href, arrow string) g.Node {
+	return h.A(h.Class("conn-row"), h.Href(href),
 		h.Span(h.Class("conn-track"), g.Text(label)),
 		h.Span(h.Class("conn-name"), g.Text(name)),
 		h.Span(h.Class("conn-text"), g.Text(text)),
 		h.Span(h.Class("conn-arrow"), g.Attr("aria-hidden", "true"), g.Text(arrow)),
-	))
+	)
+}
+
+// toolRow opens the running tool; a second link beside it shows its code.
+func toolRow(id, name, text, lang string) g.Node {
+	return h.Li(h.Class("conn-tool"),
+		rowLink(id, name, text, "https://"+id+".mljr.eu", "↗"),
+		h.A(h.Class("conn-source"), h.Href("https://github.com/MrCodeEU/mljr-web/tree/main/projects/"+id),
+			g.Attr("target", "_blank"), g.Attr("rel", "noopener noreferrer"),
+			g.Attr("aria-label", tr(lang, "Quellcode von ", "Source code of ")+name),
+			g.Text(tr(lang, "Quellcode", "Source")+" ↗")),
+	)
 }
 
 func rowSection(p swiss.SectionProps, rows []g.Node) g.Node {
@@ -73,9 +88,9 @@ func Notes(lang string, a AnalyticsConfig) g.Node {
 // Tools is /tools: the small apps running on their own subdomains.
 func Tools(lang string, a AnalyticsConfig) g.Node {
 	rows := []g.Node{
-		row("regex", "Regex Lab", tr(lang, "Reguläre Ausdrücke live testen.", "Test regular expressions live."), "https://regex.mljr.eu", "↗"),
-		row("cron", "Cron Explorer", tr(lang, "Cron-Ausdrücke lesen und die nächsten Läufe sehen.", "Read cron expressions and preview the next runs."), "https://cron.mljr.eu", "↗"),
-		row("codec", "Codec", tr(lang, "Hashes sowie Base64-, URL- und HTML-Kodierung.", "Hashes plus Base64, URL and HTML encoding."), "https://codec.mljr.eu", "↗"),
+		toolRow("regex", "Regex Lab", tr(lang, "Reguläre Ausdrücke live testen.", "Test regular expressions live."), lang),
+		toolRow("cron", "Cron Explorer", tr(lang, "Cron-Ausdrücke lesen und die nächsten Läufe sehen.", "Read cron expressions and preview the next runs."), lang),
+		toolRow("codec", "Codec", tr(lang, "Hashes sowie Base64-, URL- und HTML-Kodierung.", "Hashes plus Base64, URL and HTML encoding."), lang),
 	}
 	return subSheet(connections[3], lang, a, []homeSection{
 		{"tools", "Im Browser", "In the browser", func(p swiss.SectionProps) g.Node { return rowSection(p, rows) }},
@@ -97,7 +112,13 @@ main > .conn-intro { margin: 0; }
 .conn-arrow { font-size: 2.5rem; font-weight: 900; line-height: 1; }
 .conn-row:hover, .conn-row:focus-visible { background: var(--act); color: var(--act-fg); }
 .conn-row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.conn-tool { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.conn-source { display: flex; align-items: center; padding: 0 var(--swiss-pad); border-left: 1px solid var(--ink); color: inherit; font-family: var(--font-mono); font-size: .75rem; font-weight: 700; text-transform: uppercase; text-decoration: underline; text-underline-offset: .2em; }
+.conn-source:hover, .conn-source:focus-visible { background: var(--act); color: var(--act-fg); }
+.conn-source:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 @media (max-width: 768px) {
+  .conn-tool { grid-template-columns: minmax(0, 1fr); }
+  .conn-source { justify-content: flex-start; padding-block: .75rem; border-left: 0; border-top: 1px dashed var(--ink); }
   .conn-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: .5rem; }
   .conn-track, .conn-name, .conn-text { grid-column: 1; }
   .conn-arrow { grid-column: 2; grid-row: 1 / span 3; }
