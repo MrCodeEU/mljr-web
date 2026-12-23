@@ -31,7 +31,7 @@ const (
 	meshKindHost
 )
 
-// meshSimNode is one body in the force simulation: the tailnet hub or a host.
+// meshSimNode is one body in the force simulation: the mesh hub or a host.
 type meshSimNode struct {
 	x, y, vx, vy float64
 	r            float64
@@ -48,7 +48,7 @@ type meshEdge struct {
 	strength float64
 }
 
-// Mesh renders the tailnet as a force-directed graph with one node per host.
+// Mesh renders the overlay as a force-directed graph with one node per host.
 // Service names remain available in each host's tooltip and their count is
 // shown below the host; omitting individual service satellites keeps the
 // topology readable as the inventory grows.
@@ -64,7 +64,7 @@ func Mesh(p MeshProps, nodes []MeshNode) g.Node {
 	hubR := size * 0.055
 	hostR := size * 0.07
 
-	sim := []meshSimNode{{x: 0, y: 0, r: hubR, kind: meshKindHub, label: "tailnet"}}
+	sim := []meshSimNode{{x: 0, y: 0, r: hubR, kind: meshKindHub, label: "mesh"}}
 	var edges []meshEdge
 
 	n := len(nodes)
@@ -136,7 +136,7 @@ func Mesh(p MeshProps, nodes []MeshNode) g.Node {
 		switch s.kind {
 		case meshKindHub:
 			fmt.Fprintf(&sb, `<circle cx="%.1f" cy="%.1f" r="%.1f" fill="var(--ink)"/>`, x, y, r)
-			fmt.Fprintf(&sb, `<text x="%.1f" y="%.1f" fill="var(--bg)" font-size="%.1f" font-family="var(--font-mono)" text-anchor="middle" dominant-baseline="middle" font-weight="900">tailnet</text>`,
+			fmt.Fprintf(&sb, `<text x="%.1f" y="%.1f" fill="var(--bg)" font-size="%.1f" font-family="var(--font-mono)" text-anchor="middle" dominant-baseline="middle" font-weight="900">mesh</text>`,
 				x, y+1, r*0.42)
 
 		case meshKindHost:

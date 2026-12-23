@@ -84,8 +84,10 @@ const tabsCSS = `
 .tab-lead b { font-size: 1rem; letter-spacing: 0; color: var(--act); }
 .pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; border-top: 3px solid var(--ink); }
 .pager-btn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: .25rem; padding: .8rem var(--swiss-pad); min-width: 0; }
-.pager-next { text-align: right; align-items: flex-end; box-shadow: inset 1px 0 0 var(--ink); }
-.pager-prev { box-shadow: inset -1px 0 0 var(--ink); }
+.pager-btn { background: var(--bg); padding-bottom: calc(.8rem + 3px); }
+.pager-btn:active { padding-top: calc(.8rem + 3px); padding-bottom: .8rem; box-shadow: none; }
+.pager-next { text-align: right; align-items: flex-end; box-shadow: inset 1px 0 0 var(--ink), inset 3px 0 0 var(--bg), inset -3px 0 0 var(--bg), inset 0 -3px 0 var(--ink); }
+.pager-prev { box-shadow: inset -1px 0 0 var(--ink), inset 3px 0 0 var(--bg), inset -3px 0 0 var(--bg), inset 0 -3px 0 var(--ink); }
 .pager-dir { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--main-text); }
 .pager-t { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .pager-dir::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; background: var(--act); box-shadow: 0 0 0 1px var(--act-fg); vertical-align: 0; }

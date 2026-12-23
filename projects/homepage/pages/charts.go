@@ -294,7 +294,7 @@ const chartCSS = `
 .figrow-item:nth-child(3n) .fig-shape { clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--third); color: var(--third-fg); place-items: end center; padding-bottom: .3rem; }
 .figrow-item:nth-child(3n) .fig-shape [data-component="icon"] { width: .9rem !important; height: .9rem !important; }
 :is(.mono-block, .mono-second, .mono-third, .mono-ink) .fig-shape { background: var(--bg); color: var(--ink); }
-.figrow-sub { font-size: .8rem; opacity: .75; }
+.figrow-sub { font-size: .8rem; }
 .colchart, .linechart { display: block; width: 100%; }
 .colchart-base { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .colchart-tick { stroke: var(--rule-subtle); stroke-width: 1; vector-effect: non-scaling-stroke; }

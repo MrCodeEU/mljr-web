@@ -149,14 +149,53 @@ func corePick(lang string) g.Node {
 	return h.Span(h.Class("core-pick"), g.Text(tr(lang, "★ Kernprojekt", "★ Core pick")))
 }
 
-func catalogueSection(p swiss.SectionProps, featured, rest []hpdata.Project, lang string) g.Node {
-	p.Note = tr(lang, "Tafeln für Hauptprojekte, Kleintafeln und Verzeichnis für den Rest.", "Plates for the main projects, small plates and an index for the rest.")
-	gal := func(pr hpdata.Project, aspect string) g.Node {
-		return swiss.Gallery(swiss.GalleryProps{
-			Images: pr.LocalImages(), Alt: friendlyName(pr.Name), Aspect: aspect,
-			Label: tr(lang, "Abb.", "Fig."), Prev: tr(lang, "Vorheriges Bild", "Previous image"), Next: tr(lang, "Nächstes Bild", "Next image"),
-		})
+// projectGallery is the picture strip of a project, nil without images.
+func projectGallery(pr hpdata.Project, aspect, lang string) g.Node {
+	return swiss.Gallery(swiss.GalleryProps{
+		Images: pr.LocalImages(), Alt: friendlyName(pr.Name), Aspect: aspect,
+		Label: tr(lang, "Abb.", "Fig."), Prev: tr(lang, "Vorheriges Bild", "Previous image"), Next: tr(lang, "Nächstes Bild", "Next image"),
+	})
+}
+
+// projectIndex is the folding index of projects: one row each, opening to
+// pictures, text and links. Numbers run from 1.
+func projectIndex(projects []hpdata.Project, lang string) g.Node {
+	rows := make([]g.Node, len(projects))
+	for i, pr := range projects {
+		media := projectGallery(pr, "16/10", lang)
+		if media == nil {
+			media = monogram(pr, i)
+		}
+		rows[i] = h.Details(h.Class("idx-row"), g.Attr("name", "idx"),
+			h.Summary(
+				h.Span(h.Class("idx-n"), g.Text(fmt.Sprintf("%02d", i+1))),
+				h.Span(h.Class("idx-t"), g.Text(friendlyName(pr.Name))),
+				h.Span(h.Class("idx-d"), g.Text(truncate(pr.DescFor(lang), 90))),
+				h.Span(h.Class("idx-l"), g.Text(pr.Language)),
+				h.Span(h.Class("idx-x"), g.Attr("aria-hidden", "true"), h.Span(h.Class("idx-x-l idx-open"), g.Text(tr(lang, "Öffnen", "Open"))), h.Span(h.Class("idx-x-l idx-close"), g.Text(tr(lang, "Schließen", "Close"))), h.B()),
+			),
+			h.Div(h.Class("idx-body"),
+				h.Div(h.Class("idx-media"), media),
+				h.Div(h.Class("idx-text"),
+					g.If(pr.Stars > 0, swiss.Micro(g.Text(fmt.Sprintf("★ %d", pr.Stars)))),
+					h.P(h.Class("cell-text"), g.Text(pr.DescFor(lang))),
+					tagPills(projectTags(pr, 6)),
+					projectLinks(pr, lang),
+				),
+			),
+		)
 	}
+	return swiss.Cell(swiss.CellProps{Variant: "flush", Attrs: []g.Node{h.Class("idx"), g.Attr("data-noscatter", "")}},
+		h.Div(h.Class("idx-head"),
+			h.Span(g.Text("Nr.")), h.Span(g.Text(tr(lang, "Werk", "Work"))), h.Span(h.Class("idx-d"), g.Text(tr(lang, "Kurzbeschreibung", "Summary"))), h.Span(h.Class("idx-l"), g.Text(tr(lang, "Sprache", "Language"))), h.Span(h.Class("idx-hint"), g.Text(tr(lang, "Zeile anklicken ▾", "Click a row ▾"))),
+		),
+		g.Group(rows),
+	)
+}
+
+func catalogueSection(p swiss.SectionProps, featured, rest []hpdata.Project, lang string) g.Node {
+	p.Note = tr(lang, "Tafeln für Hauptprojekte, Kleintafeln und ein Verzeichnis aller Werke.", "Plates for the main projects, small plates and an index of all works.")
+	gal := func(pr hpdata.Project, aspect string) g.Node { return projectGallery(pr, aspect, lang) }
 	nodes := []g.Node{swiss.GalleryScript()}
 
 	// Featured: one plate at a time, picked from a numbered plate index.
@@ -203,7 +242,7 @@ func catalogueSection(p swiss.SectionProps, featured, rest []hpdata.Project, lan
 	// Rest: the first three as picture cards, the others as a folding index.
 	if len(rest) > 0 {
 		nodes = append(nodes, swiss.Cell(swiss.CellProps{Variant: "ink", Attrs: []g.Node{h.Class("cat-head")}},
-			swiss.Kicker(tr(lang, "Kleintafeln & Verzeichnis", "Small plates & index"), g.Text(fmt.Sprintf("%d %s", len(rest), tr(lang, "weitere Werke", "more works")))),
+			swiss.Kicker(tr(lang, "Kleintafeln", "Small plates"), g.Text(fmt.Sprintf(tr(lang, "%d von %d weiteren Werken", "%d of %d more works"), min(3, len(rest)), len(rest)))),
 		))
 		cards := min(3, len(rest))
 		for i, pr := range rest[:cards] {
@@ -222,40 +261,10 @@ func catalogueSection(p swiss.SectionProps, featured, rest []hpdata.Project, lan
 				),
 			))
 		}
-		if len(rest) > cards {
-			rows := make([]g.Node, 0, len(rest)-cards)
-			for i, pr := range rest[cards:] {
-				idx := cards + i
-				media := gal(pr, "16/10")
-				if media == nil {
-					media = monogram(pr, idx)
-				}
-				rows = append(rows, h.Details(h.Class("idx-row"), g.Attr("name", "idx"), g.If(i == 0, g.Attr("open", "")),
-					h.Summary(
-						h.Span(h.Class("idx-n"), g.Text(fmt.Sprintf("%02d", len(featured)+idx+1))),
-						h.Span(h.Class("idx-t"), g.Text(friendlyName(pr.Name))),
-						h.Span(h.Class("idx-d"), g.Text(truncate(pr.DescFor(lang), 90))),
-						h.Span(h.Class("idx-l"), g.Text(pr.Language)),
-						h.Span(h.Class("idx-x"), g.Attr("aria-hidden", "true"), h.Span(h.Class("idx-x-l idx-open"), g.Text(tr(lang, "Öffnen", "Open"))), h.Span(h.Class("idx-x-l idx-close"), g.Text(tr(lang, "Schließen", "Close"))), h.B()),
-					),
-					h.Div(h.Class("idx-body"),
-						h.Div(h.Class("idx-media"), media),
-						h.Div(h.Class("idx-text"),
-							g.If(pr.Stars > 0, swiss.Micro(g.Text(fmt.Sprintf("★ %d", pr.Stars)))),
-							h.P(h.Class("cell-text"), g.Text(pr.DescFor(lang))),
-							tagPills(projectTags(pr, 6)),
-							projectLinks(pr, lang),
-						),
-					),
-				))
-			}
-			nodes = append(nodes, swiss.Cell(swiss.CellProps{Variant: "flush", Attrs: []g.Node{h.Class("idx"), g.Attr("data-noscatter", "")}},
-				h.Div(h.Class("idx-head"),
-					h.Span(g.Text("Nr.")), h.Span(g.Text(tr(lang, "Werk", "Work"))), h.Span(h.Class("idx-d"), g.Text(tr(lang, "Kurzbeschreibung", "Summary"))), h.Span(h.Class("idx-l"), g.Text(tr(lang, "Sprache", "Language"))), h.Span(h.Class("idx-hint"), g.Text(tr(lang, "Zeile anklicken ▾", "Click a row ▾"))),
-				),
-				g.Group(rows),
-			))
-		}
+		// the rest lives on /works: one index of every project
+		nodes = append(nodes, h.Ul(h.Class("conn"), row(tr(lang, "Verzeichnis", "Index"), tr(lang, "Alle Werke", "All works"),
+			fmt.Sprintf(tr(lang, "Alle %d Projekte als Verzeichnis, mit Bildern und Links.", "All %d projects as an index, with images and links."), len(featured)+len(rest)),
+			tr(lang, "/de/works", "/works"), "→")))
 	}
 	return swiss.Section(p, nodes...)
 }
@@ -348,9 +357,10 @@ const labCSS = `
 .lab { grid-column: 1 / -1; }
 .lab-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); box-shadow: 0 1px 0 var(--ink); }
 .lab-tabs .tab-lead { grid-row: span 2; }
-.lab-tab { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: .45rem; padding: .7rem .8rem; box-shadow: 1px 0 0 var(--ink), 0 1px 0 var(--ink); font-size: .8rem; font-weight: 700; line-height: 1.15; }
+.lab-tab { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: .45rem; padding: .7rem .8rem calc(.7rem + 3px); background: var(--bg); box-shadow: 1px 0 0 var(--ink), 0 1px 0 var(--ink), inset 3px 0 0 var(--bg), inset -3px 0 0 var(--bg), inset 0 -3px 0 var(--ink); font-size: .8rem; font-weight: 700; line-height: 1.15; }
 .lab-tab:hover { background: var(--act); color: var(--act-fg); }
-.lab-tab[aria-pressed="true"] { background: var(--third); color: var(--third-fg); }
+.lab-tab:active { padding-top: calc(.7rem + 3px); padding-bottom: .7rem; box-shadow: 1px 0 0 var(--ink), 0 1px 0 var(--ink); }
+.lab-tab[aria-pressed="true"] { background: var(--third); color: var(--third-fg); box-shadow: 1px 0 0 var(--ink), 0 1px 0 var(--ink), inset 0 3px 0 rgba(0,0,0,.35); }
 .lab-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .lab-page { display: grid; grid-template-columns: minmax(0, 1fr); }
 .lab-page[hidden] { display: none; }
@@ -613,8 +623,8 @@ const catalogueCSS = `
 .plate-pager { grid-column: 1 / -1; }
 .plate-tab::after { content: "▸"; position: absolute; top: .6rem; right: .7rem; width: 1.2rem; height: 1.2rem; display: grid; place-items: center; font-size: .7rem; background: var(--act); color: var(--act-fg); }
 .plate-tab[aria-pressed="true"]::after { content: "●"; color: inherit; background: none; }
-.plate-tab:not([aria-pressed="true"]) { box-shadow: 1px 0 0 var(--ink), inset 0 -4px 0 var(--rule-subtle); }
-.plate-tab:not([aria-pressed="true"]):hover { box-shadow: 1px 0 0 var(--ink), inset 0 -4px 0 var(--act-fg); }
+.plate-tab:not([aria-pressed="true"]) { background: var(--bg); padding-bottom: calc(.8rem + 3px); box-shadow: 1px 0 0 var(--ink), inset 3px 0 0 var(--bg), inset -3px 0 0 var(--bg), inset 0 -3px 0 var(--ink); }
+.plate-tab:not([aria-pressed="true"]):active { box-shadow: 1px 0 0 var(--ink); padding-top: calc(.8rem + 3px); padding-bottom: .8rem; }
 .plate-tab { all: unset; position: relative; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: .35rem; padding: .8rem var(--swiss-pad); box-shadow: 1px 0 0 var(--ink); min-width: 0; }
 .core-pick { align-self: flex-start; display: inline-block; font-family: var(--font-mono); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: .2rem .45rem; background: var(--block); color: var(--block-fg); }
 .plate-tab-core { font-family: var(--font-mono); font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--main-text); }
@@ -623,7 +633,7 @@ const catalogueCSS = `
 .plate-tab-t { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plate-tab:hover { background: var(--act); color: var(--act-fg); }
 .plate-tab:not([aria-pressed="true"]):hover .plate-tab-n { color: inherit; }
-.plate-tab[aria-pressed="true"] { background: var(--block); color: var(--block-fg); }
+.plate-tab[aria-pressed="true"] { background: var(--block); color: var(--block-fg); box-shadow: 1px 0 0 var(--ink), inset 0 3px 0 rgba(0,0,0,.35); }
 .plate-tab[aria-pressed="true"] .plate-tab-n { color: inherit; }
 .plate-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .idx-head, .idx-row > summary { display: grid; grid-template-columns: 3.5rem minmax(0, 14rem) minmax(0, 1fr) 7rem 7.5rem; gap: 1rem; align-items: baseline; padding: .5rem var(--swiss-pad); }
@@ -631,7 +641,9 @@ const catalogueCSS = `
 .idx-head { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--ink); padding-block: .5rem; }
 .idx-row { border-bottom: 1px solid var(--rule-subtle); }
 .idx-row:last-child { border-bottom: 0; }
-.idx-row > summary { list-style: none; cursor: pointer; }
+.idx-row > summary { list-style: none; cursor: pointer; padding-bottom: calc(.5rem + 3px); box-shadow: inset 0 -3px 0 var(--ink); }
+.idx-row[open] > summary { box-shadow: none; padding-bottom: .5rem; }
+.idx-row > summary:active { box-shadow: none; padding-top: calc(.5rem + 3px); padding-bottom: .5rem; }
 .idx-row > summary::-webkit-details-marker { display: none; }
 .idx-row > summary:hover { background: var(--act); color: var(--act-fg); }
 .idx-row > summary:hover * { color: inherit; }
@@ -642,7 +654,7 @@ const catalogueCSS = `
 .idx-l { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; }
 .idx-x { display: flex; justify-content: flex-end; align-items: center; gap: .5rem; }
 .idx-x-l { font-family: var(--font-mono); font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--main-text); }
-.idx-x b { width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border: 1px solid var(--act-fg); background: var(--act); color: var(--act-fg); font-size: 1rem; line-height: 1; }
+.idx-x b { width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border: 1.5px solid var(--act-fg); background: var(--act); color: var(--act-fg); font-size: 1rem; line-height: 1; box-shadow: 2px 2px 0 var(--act-fg); }
 .idx-x b::before { content: "+"; }
 .idx-row[open] .idx-x b::before { content: "–"; }
 .idx-hint { text-align: right; }
