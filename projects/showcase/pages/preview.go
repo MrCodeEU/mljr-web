@@ -4,6 +4,7 @@ package pages
 
 import (
 	"fmt"
+	"mljr-web/ui/basecoat"
 
 	"mljr-web/ui/registry"
 	"mljr-web/ui/special"
@@ -36,6 +37,7 @@ func ComponentPreview(c *registry.Component, props map[string]string, theme toke
 				h.Script(g.Raw(seedScript)),
 				h.Script(h.Type("module"), h.Src("/static/datastar.js")),
 				h.Script(h.Src("/static/motion.min.js")),
+				basecoat.Scripts(),
 				g.El("style", g.Raw(`html{background:var(--bg);}body{margin:0;padding:clamp(1rem,4vw,2.5rem);box-sizing:border-box;background:var(--bg);min-height:100vh;overflow:auto;position:relative;}`)),
 			),
 			h.Body(

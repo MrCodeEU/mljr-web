@@ -7,6 +7,7 @@ This file tells future Claude/agent runs **how to extend this repo without break
 ## Hard invariants (CI-enforced)
 
 1. **`ui/**.go` MUST NOT contain `Class(` or `class=`.** Components emit `data-component`, `data-variant`, `data-size`, `data-tone`, `data-state` — all visual styling lives in `ui/css/core.css`. Enforced by `make guard-classes`.
+   **One exception: `ui/basecoat/`** (pilot, see below). Basecoat selects components by class, so that package, and only that package, may use `class=`; `make guard-classes` skips it.
 2. **No runtime CDN, no telemetry.** Every JS/CSS/font asset is vendored under `projects/<P>/assets/static/` and served from `/static/`.
 3. **gomponents v1 has no `svg` package.** Use `g.Raw(svgString)` only. Generator at `tools/icongen` is the single source of SVG strings.
 4. **One Go module.** Do not add nested modules unless `tools/` grows heavy deps — then split via `go.work`.
@@ -864,3 +865,14 @@ GET /patterns/:slug/preview    → pages.PatternPreview(p, theme, mode)
 
 **`ui/overlay/`** additions:
 - `hovercard.go` — pure CSS `:hover` rich info card, `HoverCardProps{Placement,Width,Delay}`, 4 placements
+
+## Basecoat pilot (`ui/basecoat/`)
+
+Five generic widgets (tabs, dialog, select, dropdown menu, accordion) come from Basecoat (MIT, pinned `basecoat-css@1.5.1`) instead of being maintained by hand. Rules:
+
+- Regenerate with `tools/basecoat/build.sh`. It writes `ui/css/_basecoat.css` (generated, never edit) and the vendored scripts in `projects/showcase/assets/static/basecoat/`.
+- Basecoat's shadcn variables are renamed `--bc-*` so they cannot collide with ours; `ui/css/_basecoat-theme.css` maps them onto our tokens (all themes, both modes) and gives them the raised-key look. Change the look there, not in the generated file.
+- No inline handlers (CSP): dialogs open through Datastar (`data-on:click`), not the `onclick` Basecoat's templates use.
+- Basecoat's select trigger is `role=combobox`; always pass `Select` a `label` (axe `button-name`).
+- `layout.Tabs`, `overlay.Dropdown` and `overlay.Modal` are now thin wrappers over Basecoat (same call sites, old Datastar/CSS implementations removed). Pages that render Tabs or Dropdown set `layout.PageProps{Basecoat: true}`; the project must import both CSS partials in its `input.css` and embed `/static/basecoat/` (add it to `PROJECTS` in `tools/basecoat/build.sh`). Showcase and newsletter do. Modal needs no script.
+- Dropdown/menu triggers must not be buttons themselves (they sit inside one); icon-only triggers need `DropdownProps.Label`. `overlay.Modal` now includes its trigger button (`ModalProps.Trigger`) instead of a `$modalOpen` signal.

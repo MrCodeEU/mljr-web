@@ -14,7 +14,7 @@ import (
 func init() {
 	registry.Register(&registry.Component{
 		Slug: "tabs", Name: "Tabs", Category: "layout",
-		Summary: "Datastar-driven tabbed panels. Signal holds the active tab slug; switching is instant.",
+		Summary: "Basecoat tablist: roving focus, arrow keys, Home/End, aria-selected. Signal is the id prefix.",
 		Code: `layout.Tabs(layout.TabsProps{Signal: "view", Default: "overview"},
     []layout.Tab{
         {Slug: "overview", Label: "Overview", Body: h.P(g.Text("Overview content."))},

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	_ "mljr-web/ui/basecoat"
 	"mljr-web/ui/layout"
 	"mljr-web/ui/overlay"
 	"mljr-web/ui/primitive"

@@ -375,6 +375,7 @@
       "back_link": "Zurück zur Übersicht"
     },
     "notifications": {
+      "label": "Benachrichtigungen",
       "empty": "Noch keine Benachrichtigungen",
       "mark_all_read": "Alle als gelesen markieren"
     },

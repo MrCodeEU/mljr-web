@@ -34,29 +34,16 @@ func jsStr(s string) string {
 func init() {
 	registry.Register(&registry.Component{
 		Slug: "modal", Name: "Modal", Category: "overlay",
-		Summary: "Scrim + dialog gated by $modalOpen signal. Size: sm|md|lg.",
-		Code: `// trigger (anywhere on page)
-h.Button(g.Attr("data-on:click", "$modalOpen=true"), g.Text("Open"))
-
-// panel (render once)
-overlay.Modal(overlay.ModalProps{Title: "Confirm", Size: token.MD},
+		Summary: "Native <dialog> (Basecoat): focus moves in and is restored, Escape and backdrop click close it. Size: sm|md|lg.",
+		Code: `overlay.Modal(overlay.ModalProps{ID: "confirm", Trigger: "Open", Title: "Confirm", Size: token.MD},
     h.P(g.Text("Are you sure?")),
 )`,
 		Controls: []registry.Control{
 			{Name: "size", Type: registry.ControlEnum, Options: []string{"sm", "md", "lg"}, Default: "md"},
 		},
 		Render: func(p map[string]string) g.Node {
-			return h.Div(
-				g.Attr("data-signals", "{modalOpen: false}"),
-				h.Button(
-					g.Attr("data-component", "button"),
-					g.Attr("data-variant", "primary"),
-					g.Attr("data-on:click", "$modalOpen = true"),
-					g.Text("Open"),
-				),
-				Modal(ModalProps{Title: "Hello", Size: token.Size(p["size"])},
-					h.P(g.Text("Modal body text.")),
-				),
+			return Modal(ModalProps{Title: "Hello", Description: "A native modal dialog.", Size: token.Size(p["size"])},
+				h.P(g.Text("Modal body text.")),
 			)
 		},
 	})
