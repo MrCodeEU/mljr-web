@@ -1,6 +1,6 @@
 # Decision record: replace hand-maintained UI components with a library?
 
-Status: research done 2026-12-23, decision open (owner).
+Status: decided 2026-12-23. Basecoat adopted; tabs, dropdown and modal migrated (PR #26). See "Outcome" at the end.
 
 ## Question
 
@@ -163,3 +163,37 @@ shell and the special components.
 
 If the exception to the class rule is not acceptable, the realistic
 alternative is to keep the library as is and fix the known bugs one by one.
+
+## Outcome (2026-12-23)
+
+The owner chose Basecoat for the pilot (the Go shadcn kit and Zag were the
+alternatives; neither was built into the repo). PR #26 delivered it:
+
+- `ui/basecoat` is the only package under `ui/` allowed to use classes;
+  `make guard-classes` skips it. Everything else keeps the data-attribute rule.
+- `tools/basecoat/build.sh` builds the pinned `basecoat-css@1.5.1` into
+  `ui/css/_basecoat.css` (generated) and vendors the scripts into each project
+  that serves them (showcase, newsletter). Variables are renamed `--bc-*`;
+  `_basecoat-theme.css` maps them onto our tokens and adds the raised-key skin.
+- Side-by-side comparison in the showcase, same probes on old and new:
+  - Tabs: old had no ARIA roles, no arrow keys and four tab stops; new has
+    roles, arrows, Home/End and one tab stop.
+  - Dropdown: old ignored Escape, Tab-away and arrow keys; new handles all.
+  - Modal: old had no focus handling, trap, Escape or focus restore; new is a
+    native `<dialog>` with all of them.
+  - Select: the old native `<select>` is more robust (it has closed-state
+    typeahead, which Basecoat lacks), so it stays for real use. The Basecoat
+    select remains as the `bc-select` pilot for when a styled popup is needed.
+  - Accordion: both are native `<details>`; no change.
+- Migrated: `layout.Tabs`, `overlay.Dropdown` (newsletter is the only
+  consumer) and `overlay.Modal`, with their Datastar implementations and CSS
+  removed. `overlay.Modal` now owns its trigger button.
+- Basecoat quirks to remember: the select trigger is `role=combobox` and needs
+  an explicit accessible name; dialogs must open through Datastar because the
+  CSP blocks the inline `onclick` its templates use; menu triggers sit inside
+  a button, so they cannot be buttons themselves.
+
+Open follow-ups: wire Basecoat into the homepage only if a widget needs it;
+consider the remaining generic set (about 30 components, estimate) one family
+at a time, using the same side-by-side probe before replacing each; the
+newsletter's logged-in menus were not covered by a browser test.
