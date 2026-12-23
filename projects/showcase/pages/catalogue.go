@@ -104,9 +104,9 @@ func stackIntro() g.Node {
 			h.Div(
 				h.Style("display:flex;align-items:baseline;gap:var(--sp-2)"),
 				h.Span(h.Style("font-weight:900;font-family:var(--font-display)"), g.Text(p.name)),
-				h.Code(h.Style("font-size:var(--t-xs);opacity:.5"), g.Text(p.version)),
+				h.Code(h.Style("font-size:var(--t-xs);color:var(--muted)"), g.Text(p.version)),
 			),
-			h.Span(h.Style("font-size:var(--t-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:"+p.color), g.Text(p.role)),
+			h.Span(h.Style("font-size:var(--t-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)"), g.Text(p.role)),
 			h.P(h.Style("font-size:var(--t-sm);color:var(--muted);margin:0"), g.Text(p.detail)),
 		)
 	}
@@ -116,10 +116,10 @@ func stackIntro() g.Node {
 
 		// Header strip
 		h.Div(
-			h.Style("background:var(--line);padding:var(--sp-3) var(--sp-5);display:flex;align-items:center;gap:var(--sp-3)"),
+			h.Style("background:var(--line);color:var(--bg);padding:var(--sp-3) var(--sp-5);display:flex;align-items:center;gap:var(--sp-3)"),
 			h.Span(h.Style("font-size:var(--t-xs);font-weight:900;text-transform:uppercase;letter-spacing:.1em"), g.Text("Stack")),
 			h.Div(h.Style("width:1px;height:1em;background:currentColor;opacity:.3")),
-			h.Span(h.Style("font-size:var(--t-xs);opacity:.6"), g.Text("What this is, what it does, and why")),
+			h.Span(h.Style("font-size:var(--t-xs);opacity:1"), g.Text("What this is, what it does, and why")),
 		),
 
 		h.Div(
@@ -131,7 +131,7 @@ func stackIntro() g.Node {
 				h.P(
 					h.Style("font-size:var(--t-lg);font-weight:700;margin:0 0 var(--sp-3);line-height:1.3"),
 					g.Text("Server renders HTML. Datastar adds signals. Motion handles animations. "),
-					h.Span(h.Style("opacity:.5"), g.Text("No JS framework. No hydration. No CDN.")),
+					h.Span(h.Style("color:var(--muted)"), g.Text("No JS framework. No hydration. No CDN.")),
 				),
 				h.P(
 					h.Style("font-size:var(--t-sm);color:var(--muted);margin:0;max-width:64ch;line-height:1.6"),
@@ -151,7 +151,7 @@ func stackIntro() g.Node {
 			// Flow
 			h.Div(
 				h.Style("padding:var(--sp-4);background:var(--surface-2);border-radius:var(--radius);border:var(--bw-1) dashed var(--line)"),
-				h.P(h.Style("font-size:var(--t-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.5;margin:0 0 var(--sp-3)"), g.Text("Request flow")),
+				h.P(h.Style("font-size:var(--t-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 var(--sp-3)"), g.Text("Request flow")),
 				h.Div(
 					h.Style("display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;font-size:var(--t-sm);font-weight:700"),
 					flowStep("Browser", "var(--line)"),
@@ -179,7 +179,7 @@ func flowStep(label, color string) g.Node {
 }
 
 func flowArrow() g.Node {
-	return h.Span(h.Style("opacity:.4;font-size:var(--t-xs)"), g.Text("→"))
+	return h.Span(h.Style("color:var(--muted);font-size:var(--t-xs)"), g.Attr("aria-hidden", "true"), g.Text("→"))
 }
 
 func categories() g.Node {
@@ -208,7 +208,7 @@ func categorySection(cat string) g.Node {
 			g.Attr("style", "cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-4)"),
 			primitive.Heading(primitive.HeadingProps{Level: 2}, g.Text(title)),
 			h.Span(
-				g.Attr("style", "font-size:var(--t-sm);opacity:.45"),
+				g.Attr("style", "font-size:var(--t-sm);color:var(--muted)"),
 				g.Text(fmt.Sprintf("%d components", len(cards))),
 			),
 		),

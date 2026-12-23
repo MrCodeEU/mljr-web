@@ -21,7 +21,7 @@ func init() {
 			return h.Div(
 				h.Style("display:flex;flex-direction:column;gap:var(--sp-4)"),
 				VideoPlayer(VideoPlayerProps{
-					Src: "https://www.w3schools.com/html/mov_bbb.mp4",
+					Src: "/static/sample/demo.mp4",
 				}),
 				h.P(h.Style("font-size:var(--t-xs);color:var(--muted);margin:0"),
 					g.Text("Custom controls overlay native <video>. No external library. Uses pointer events to sync playback state with buttons.")),

@@ -32,7 +32,7 @@ func PatternsListing() g.Node {
 				h.IFrame(
 					h.Style("width:200%;height:200%;border:none;transform:scale(0.5);transform-origin:top left"),
 					g.Attr("loading", "lazy"),
-					g.Attr("data-attr", fmt.Sprintf(`{"src":"/patterns/%s/preview?theme="+$theme+"&mode="+$mode}`, slug)),
+					g.Attr("data-effect", fmt.Sprintf(`const u="/patterns/%s/preview?theme="+$theme+"&mode="+$mode;el.getAttribute("src")!==u&&el.setAttribute("src",u)`, slug)),
 					h.Src(fmt.Sprintf("/patterns/%s/preview", slug)),
 				),
 			),
@@ -127,7 +127,7 @@ func PatternDetail(p *registry.Pattern, theme token.Theme, mode token.Mode) g.No
 				h.Style("border:var(--bw-2) solid var(--ink);border-radius:var(--radius);overflow:hidden;margin:0 var(--sp-4)"),
 				h.IFrame(
 					h.Style("width:100%;height:80vh;border:none"),
-					g.Attr("data-attr", fmt.Sprintf(`{"src":"/patterns/%s/preview?theme="+$theme+"&mode="+$mode}`, p.Slug)),
+					g.Attr("data-effect", fmt.Sprintf(`const u="/patterns/%s/preview?theme="+$theme+"&mode="+$mode;el.getAttribute("src")!==u&&el.setAttribute("src",u)`, p.Slug)),
 					h.Src(fmt.Sprintf("/patterns/%s/preview?theme=%s&mode=%s", p.Slug, theme, mode)),
 				),
 			),
