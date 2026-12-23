@@ -8,6 +8,8 @@
 @import "../../../../ui/css/_feedback.css";
 @import "../../../../ui/css/_special.css";
 @import "../../../../ui/css/_swiss.css";
+@import "../../../../ui/css/_basecoat.css";
+@import "../../../../ui/css/_basecoat-theme.css";
 
 @source "../../../../ui";
 @source "../../pages";

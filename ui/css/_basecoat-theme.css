@@ -1,0 +1,60 @@
+/* Basecoat pilot theme. _basecoat.css is generated (tools/basecoat/build.sh)
+ * and reads only --bc-* variables; this partial maps them onto our tokens, so
+ * every theme and both modes follow without a second palette, and then gives
+ * the components the "raised key" look from docs/design-system.md. */
+:root {
+  --bc-radius: 0;
+  --bc-background: var(--bg);
+  --bc-foreground: var(--ink);
+  --bc-card: var(--surface);
+  --bc-card-foreground: var(--ink);
+  --bc-popover: var(--surface);
+  --bc-popover-foreground: var(--ink);
+  --bc-primary: var(--accent);
+  --bc-primary-foreground: var(--accent-ink);
+  --bc-secondary: var(--surface);
+  --bc-secondary-foreground: var(--ink);
+  --bc-muted: var(--surface-2);
+  --bc-muted-foreground: var(--muted);
+  --bc-accent: var(--act, var(--surface-2));
+  --bc-accent-foreground: var(--act-fg, var(--ink));
+  --bc-destructive: var(--danger);
+  --bc-border: var(--line);
+  --bc-input: var(--line);
+  --bc-ring: var(--accent);
+}
+
+/* Basecoat's own selectors are specific (".tabs > [role=tablist] > [role=tab]"),
+ * so the skin is anchored on :root to win without !important. */
+@layer components {
+  :root .btn {
+    font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+    transition: background var(--fade), color var(--fade);
+  }
+  :root .btn:not([data-variant]), :root .btn[data-variant="default"] { background: var(--accent); color: var(--accent-ink); }
+  :root .btn[data-variant="outline"], :root .btn[data-variant="secondary"] { background: var(--bg); color: var(--ink); }
+  :root .btn[data-variant="ghost"], :root .btn[data-variant="link"] { border-color: transparent; box-shadow: none; }
+  :root .btn:hover:not(:disabled):not([data-variant="ghost"]):not([data-variant="link"]) { background: var(--act); color: var(--act-fg); border-color: var(--act-fg); }
+  :root .btn:active:not(:disabled):not([data-variant="ghost"]):not([data-variant="link"]),
+  :root .btn[aria-expanded="true"]:not([data-variant="ghost"]) { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+
+  :root .tabs > [role="tablist"] { background: none; padding: 0; gap: 0; height: auto; border-radius: 0; box-shadow: none; }
+  :root .tabs > [role="tablist"] > [role="tab"] {
+    font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    border: 1.5px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink);
+    box-shadow: inset 3px 0 0 var(--bg), inset -3px 0 0 var(--bg), inset 0 -3px 0 var(--ink);
+    padding: .55rem .9rem; height: auto;
+  }
+  :root .tabs > [role="tablist"] > [role="tab"]:hover { background: var(--act); color: var(--act-fg); }
+  :root .tabs > [role="tablist"] > [role="tab"][aria-selected="true"] { background: var(--ink); color: var(--bg); box-shadow: inset 0 3px 0 rgba(0, 0, 0, .35); }
+  :root .tabs > [role="tabpanel"] { border: 1.5px solid var(--ink); margin-top: -1.5px; padding: 1rem; }
+
+  :root dialog.dialog { border: 1.5px solid var(--ink); border-radius: 0; box-shadow: 6px 6px 0 var(--ink); background: var(--bg); color: var(--ink); }
+  :root [data-popover] { border: 1.5px solid var(--ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ink); background: var(--bg); }
+  :root .select [role="option"][aria-selected="true"] { background: var(--ink); color: var(--bg); }
+  :root .select [role="option"]:hover, :root .select [role="option"][data-active="true"],
+  :root .dropdown-menu [role="menuitem"]:focus, :root .dropdown-menu [role="menuitem"]:hover,
+  :root .dropdown-menu [role="menuitem"][data-active="true"] { background: var(--act); color: var(--act-fg); }
+  :root .accordion > details > summary { font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+}
