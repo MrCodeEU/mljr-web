@@ -21,12 +21,12 @@ func init() {
     Rounded: true,
 })`,
 		Render: func(p map[string]string) g.Node {
-			// Using picsum photos — CSP blocked in some environments; use relative path in prod
+			// Local sample scenes: the CSP allows only same-origin images
 			images := []struct{ src, alt string }{
-				{"https://picsum.photos/seed/a/400/240", "Nature landscape"},
-				{"https://picsum.photos/seed/b/400/240", "City skyline"},
-				{"https://picsum.photos/seed/c/400/240", "Abstract art"},
-				{"https://picsum.photos/seed/d/400/240", "Architecture"},
+				{"/static/sample/scene-1.svg", "Nature landscape"},
+				{"/static/sample/scene-2.svg", "City skyline"},
+				{"/static/sample/scene-3.svg", "Abstract art"},
+				{"/static/sample/scene-4.svg", "Architecture"},
 			}
 			cells := make([]g.Node, len(images))
 			for i, img := range images {

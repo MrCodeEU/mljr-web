@@ -21,7 +21,7 @@ func init() {
 			return h.Div(
 				h.Style("display:flex;flex-direction:column;gap:var(--sp-4);max-width:480px"),
 				AudioPlayer(AudioPlayerProps{
-					Src:   "https://www.w3schools.com/html/horse.mp3",
+					Src:   "/static/sample/demo.mp3",
 					Title: "Demo Audio",
 				}),
 				h.P(h.Style("font-size:var(--t-xs);color:var(--muted);margin:0"),

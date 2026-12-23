@@ -22,12 +22,12 @@ func init() {
 })`,
 		Render: func(p map[string]string) g.Node {
 			imgs := []LightboxImage{
-				{Src: "https://picsum.photos/seed/lb1/800/600", Thumb: "https://picsum.photos/seed/lb1/240/180", Alt: "Mountain lake", Caption: "Mountain lake at dawn"},
-				{Src: "https://picsum.photos/seed/lb2/800/600", Thumb: "https://picsum.photos/seed/lb2/240/180", Alt: "Forest path", Caption: "Forest path in autumn"},
-				{Src: "https://picsum.photos/seed/lb3/800/600", Thumb: "https://picsum.photos/seed/lb3/240/180", Alt: "City skyline", Caption: "City skyline at night"},
-				{Src: "https://picsum.photos/seed/lb4/800/600", Thumb: "https://picsum.photos/seed/lb4/240/180", Alt: "Abstract art", Caption: "Abstract composition"},
-				{Src: "https://picsum.photos/seed/lb5/800/600", Thumb: "https://picsum.photos/seed/lb5/240/180", Alt: "Coastline", Caption: "Coastline at sunset"},
-				{Src: "https://picsum.photos/seed/lb6/800/600", Thumb: "https://picsum.photos/seed/lb6/240/180", Alt: "Architecture", Caption: "Modern architecture"},
+				{Src: "/static/sample/scene-1.svg", Thumb: "/static/sample/scene-1.svg", Alt: "Mountain lake", Caption: "Mountain lake at dawn"},
+				{Src: "/static/sample/scene-2.svg", Thumb: "/static/sample/scene-2.svg", Alt: "Forest path", Caption: "Forest path in autumn"},
+				{Src: "/static/sample/scene-3.svg", Thumb: "/static/sample/scene-3.svg", Alt: "City skyline", Caption: "City skyline at night"},
+				{Src: "/static/sample/scene-4.svg", Thumb: "/static/sample/scene-4.svg", Alt: "Abstract art", Caption: "Abstract composition"},
+				{Src: "/static/sample/scene-5.svg", Thumb: "/static/sample/scene-5.svg", Alt: "Coastline", Caption: "Coastline at sunset"},
+				{Src: "/static/sample/scene-6.svg", Thumb: "/static/sample/scene-6.svg", Alt: "Architecture", Caption: "Modern architecture"},
 			}
 			return Lightbox(LightboxProps{
 				ID:        "demo-lb",
