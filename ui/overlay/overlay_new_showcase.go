@@ -49,10 +49,10 @@ overlay.Drawer(overlay.DrawerProps{Title: "Settings", OpenExpr: "$drawerOpen"},
 
 	registry.Register(&registry.Component{
 		Slug: "dropdown", Name: "Dropdown", Category: "overlay",
-		Summary: "Datastar-driven contextual menu. Closes on outside-click via window listener.",
+		Summary: "Basecoat menu: arrow keys, Escape, outside click and Tab-away close it. The trigger is text or an icon, never another button.",
 		Code: `overlay.Dropdown(
     overlay.DropdownProps{Signal: "menu"},
-    primitive.Button(primitive.ButtonProps{Variant: token.Outline}, g.Text("Actions ▾")),
+    g.Text("Actions"),
     overlay.DropdownItem{Label: "Edit",   Icon: "lucide:edit"},
     overlay.DropdownItem{Label: "Copy",   Icon: "lucide:copy"},
     overlay.DropdownItem{Divider: true, Label: "Delete", Icon: "lucide:trash-2", Variant: "danger"},
@@ -60,7 +60,7 @@ overlay.Drawer(overlay.DrawerProps{Title: "Settings", OpenExpr: "$drawerOpen"},
 		Render: func(p map[string]string) g.Node {
 			return Dropdown(
 				DropdownProps{Signal: "ddemo"},
-				primitive.Button(primitive.ButtonProps{Variant: token.Outline}, g.Text("Actions ▾")),
+				g.Text("Actions"),
 				DropdownItem{Label: "Edit profile", Icon: "lucide:edit"},
 				DropdownItem{Label: "Copy link", Icon: "lucide:copy"},
 				DropdownItem{Label: "Share", Icon: "lucide:share"},

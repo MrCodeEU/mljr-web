@@ -145,12 +145,10 @@ func groupsNav(t func(string, ...any) string, groups []groupSummary, activeSlug 
 		}
 	}
 
-	trigger := h.Button(
-		h.Type("button"),
-		h.Style("display:flex;align-items:center;gap:var(--sp-2);background:none;border:none;cursor:pointer;font:inherit;color:inherit;padding:0"),
+	trigger := g.Group{
 		g.Text(triggerLabel),
 		h.Span(h.Style("font-size:.7em"), g.Text("▾")),
-	)
+	}
 
 	var items []overlay.DropdownItem
 	for _, gr := range groups {
@@ -188,7 +186,7 @@ func profileNav(t func(string, ...any) string, user *core.Record) g.Node {
 	return h.Div(
 		h.Style("display:flex;align-items:center"),
 		h.Form(h.ID("nl-logout-form"), h.Method("post"), h.Action("/logout"), h.Style("display:none")),
-		overlay.Dropdown(overlay.DropdownProps{Signal: "navUser", Align: "right"}, trigger,
+		overlay.Dropdown(overlay.DropdownProps{Signal: "navUser", Align: "right", Label: displayName(user)}, trigger,
 			overlay.DropdownItem{Label: displayName(user), Icon: "lucide:user", Href: "/profile"},
 			overlay.DropdownItem{Divider: true, Label: t("newsletter.nav.logout"), Icon: "lucide:log-out", Variant: "danger",
 				OnClick: "document.getElementById('nl-logout-form').requestSubmit()"},
@@ -298,7 +296,7 @@ func groupSubNav(re *core.RequestEvent, slug string) g.Node {
 // in the nav; pass "" for pages with no single group context.
 func appPage(re *core.RequestEvent, activeGroupSlug, title string, crumbs []breadcrumbItem, content ...g.Node) g.Node {
 	return layout.PageShell(
-		layout.PageProps{Title: title + " — Newsletter", Theme: token.ThemeInk, Mode: token.ModeLight},
+		layout.PageProps{Title: title + " — Newsletter", Theme: token.ThemeInk, Mode: token.ModeLight, Basecoat: true},
 		h.Div(
 			appHeader(re, activeGroupSlug),
 			breadcrumbs(crumbs),
@@ -315,7 +313,7 @@ func appPage(re *core.RequestEvent, activeGroupSlug, title string, crumbs []brea
 // header, minus any nav that requires a logged-in user.
 func authPage(re *core.RequestEvent, title string, content ...g.Node) g.Node {
 	return layout.PageShell(
-		layout.PageProps{Title: title + " — Newsletter", Theme: token.ThemeInk, Mode: token.ModeLight},
+		layout.PageProps{Title: title + " — Newsletter", Theme: token.ThemeInk, Mode: token.ModeLight, Basecoat: true},
 		h.Div(
 			appHeader(re, ""),
 			h.Main(

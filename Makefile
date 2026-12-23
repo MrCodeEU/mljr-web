@@ -235,7 +235,7 @@ test-newsletter-e2e: ## build the newsletter binary and run its e2e smoke test (
 	  projects/newsletter/e2e/run.sh
 
 guard-classes: ## enforce data-* contract: no class= / Class( in ui/**.go
-	@! grep -rnE '(Class\(|h\.Class|[^-]class=)' ui --include='*.go' \
+	@! grep -rnE '(Class\(|h\.Class|[^-]class=)' ui --include='*.go' --exclude-dir=basecoat \
 	   || (echo "✗ ui components must not use classes — use data-* + CSS" && exit 1)
 	@echo "✓ guard-classes ok"
 

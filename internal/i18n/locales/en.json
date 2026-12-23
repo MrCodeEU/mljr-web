@@ -375,6 +375,7 @@
       "back_link": "Back to dashboard"
     },
     "notifications": {
+      "label": "Notifications",
       "empty": "No notifications yet",
       "mark_all_read": "Mark all read"
     },
