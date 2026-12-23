@@ -86,8 +86,7 @@ func notificationsNav(re *core.RequestEvent, userID string) g.Node {
 	list := recentNotifications(re, userID)
 
 	trigger := feedback.NotificationBadge(feedback.NotificationBadgeProps{Count: unread},
-		h.Button(h.Type("button"), h.Style("background:none;border:none;cursor:pointer;font-size:1.2em;line-height:1;padding:var(--sp-1)"),
-			g.Text("🔔")),
+		h.Span(h.Style("font-size:1.2em;line-height:1"), g.Text("🔔")),
 	)
 
 	var items []overlay.DropdownItem
@@ -117,7 +116,7 @@ func notificationsNav(re *core.RequestEvent, userID string) g.Node {
 	return h.Div(
 		h.Style("display:flex;align-items:center"),
 		h.Form(h.ID("nl-mark-read-form"), h.Method("post"), h.Action("/notifications/read-all"), h.Style("display:none")),
-		overlay.Dropdown(overlay.DropdownProps{Signal: "navNotifs", Align: "right"}, trigger, items...),
+		overlay.Dropdown(overlay.DropdownProps{Signal: "navNotifs", Align: "right", Label: t("newsletter.notifications.label")}, trigger, items...),
 	)
 }
 

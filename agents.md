@@ -874,4 +874,5 @@ Five generic widgets (tabs, dialog, select, dropdown menu, accordion) come from 
 - Basecoat's shadcn variables are renamed `--bc-*` so they cannot collide with ours; `ui/css/_basecoat-theme.css` maps them onto our tokens (all themes, both modes) and gives them the raised-key look. Change the look there, not in the generated file.
 - No inline handlers (CSP): dialogs open through Datastar (`data-on:click`), not the `onclick` Basecoat's templates use.
 - Basecoat's select trigger is `role=combobox`; always pass `Select` a `label` (axe `button-name`).
-- Projects that use these components import both CSS partials in their `input.css` and serve `/static/basecoat/`. Only the showcase does so far.
+- `layout.Tabs`, `overlay.Dropdown` and `overlay.Modal` are now thin wrappers over Basecoat (same call sites, old Datastar/CSS implementations removed). Pages that render Tabs or Dropdown set `layout.PageProps{Basecoat: true}`; the project must import both CSS partials in its `input.css` and embed `/static/basecoat/` (add it to `PROJECTS` in `tools/basecoat/build.sh`). Showcase and newsletter do. Modal needs no script.
+- Dropdown/menu triggers must not be buttons themselves (they sit inside one); icon-only triggers need `DropdownProps.Label`. `overlay.Modal` now includes its trigger button (`ModalProps.Trigger`) instead of a `$modalOpen` signal.

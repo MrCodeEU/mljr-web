@@ -1,17 +1,15 @@
 package overlay
 
 import (
-	"fmt"
-
+	"mljr-web/ui/basecoat"
 	"mljr-web/ui/icon"
 
 	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
 )
 
 type DropdownItem struct {
 	Label   string
-	Href    string // if set, renders <a>; otherwise <button>
+	Href    string // if set, renders <a>; otherwise a menu item
 	OnClick string // Datastar expression
 	Icon    string // icon name (e.g. "lucide:edit")
 	Content g.Node // overrides Icon+Label rendering when set (e.g. avatar + name row)
@@ -20,82 +18,38 @@ type DropdownItem struct {
 }
 
 type DropdownProps struct {
-	Signal string // signal name for open state (default "dd")
+	Signal string // id prefix, unique per page (default "dd")
 	Align  string // "left" (default) | "right"
+	Label  string // accessible name of the trigger; required for icon/avatar triggers
 	Attrs  []g.Node
 }
 
-// Dropdown wraps a trigger + Datastar-driven menu. Signal toggles open/close.
-// Close on outside-click handled via data-on:click__window.
+// Dropdown renders a trigger button and a Basecoat menu: arrow keys, Escape,
+// outside click and Tab-away close it. trigger must not be interactive itself
+// (it is placed inside the button). The page needs basecoat scripts
+// (layout.PageProps.Basecoat).
 func Dropdown(p DropdownProps, trigger g.Node, items ...DropdownItem) g.Node {
-	sig := p.Signal
-	if sig == "" {
-		sig = "dd"
+	id := p.Signal
+	if id == "" {
+		id = "dd"
 	}
-	openExpr := "$" + sig
-	toggleExpr := fmt.Sprintf("$%s=!$%s", sig, sig)
-	closeExpr := fmt.Sprintf("$%s=false", sig)
-
-	menuItems := make([]g.Node, 0, len(items))
-	for _, item := range items {
-		if item.Divider {
-			menuItems = append(menuItems, h.Div(g.Attr("data-component", "dropdown-divider")))
+	nodes := make([]g.Node, 0, len(items)*2)
+	for _, it := range items {
+		if it.Divider {
+			nodes = append(nodes, basecoat.MenuSeparator())
 		}
-		var body g.Node
-		if item.Content != nil {
-			body = item.Content
-		} else {
-			var iconNode g.Node
-			if item.Icon != "" {
-				iconNode = icon.Icon(item.Icon)
-			}
-			body = g.Group([]g.Node{iconNode, g.Text(item.Label)})
+		var ic g.Node
+		if it.Icon != "" {
+			ic = icon.Icon(it.Icon)
 		}
-		attrs := []g.Node{
-			g.Attr("data-component", "dropdown-item"),
-			g.If(item.Variant != "", g.Attr("data-variant", item.Variant)),
-		}
-		if item.Href != "" {
-			attrs = append(attrs, h.Href(item.Href))
-			if item.OnClick != "" {
-				attrs = append(attrs, g.Attr("data-on:click", item.OnClick+";"+closeExpr))
-			}
-			attrs = append(attrs, body)
-			menuItems = append(menuItems, h.A(attrs...))
-		} else {
-			expr := item.OnClick
-			if expr != "" {
-				expr += ";" + closeExpr
-			} else {
-				expr = closeExpr
-			}
-			attrs = append(attrs, g.Attr("data-on:click", expr), h.Type("button"))
-			attrs = append(attrs, body)
-			menuItems = append(menuItems, h.Button(attrs...))
-		}
+		nodes = append(nodes, basecoat.Item(basecoat.ItemProps{
+			Label: it.Label, Href: it.Href, Icon: ic, Content: it.Content,
+			OnClick: it.OnClick, Danger: it.Variant == "danger",
+		}))
 	}
-
-	align := p.Align
-	if align == "" {
-		align = "left"
+	align := ""
+	if p.Align == "right" {
+		align = "end"
 	}
-
-	return h.Div(
-		g.Attr("data-component", "dropdown"),
-		g.Attr("data-signals", fmt.Sprintf(`{%s:false}`, sig)),
-		g.Attr("data-on:click__window", closeExpr),
-		g.Group(p.Attrs),
-		h.Div(
-			g.Attr("data-on:click__stop", toggleExpr),
-			trigger,
-		),
-		h.Div(
-			g.Attr("data-component", "dropdown-menu"),
-			g.If(align == "right", g.Attr("data-align", "right")),
-			g.Attr("data-show", openExpr),
-			h.Style("display:none"),
-			g.Attr("data-on:click__stop", "void 0"),
-			g.Group(menuItems),
-		),
-	)
+	return basecoat.DropdownMenuNode(id, trigger, "ghost", align, p.Label, nodes...)
 }

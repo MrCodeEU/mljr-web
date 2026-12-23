@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Vendors the Basecoat pilot: compiles the pinned basecoat-css components into
 # ui/css/_basecoat.css (generated, committed) and copies the behaviour scripts
-# into projects/showcase/assets/static/basecoat/.
+# into projects/<p>/assets/static/basecoat/ for every project in PROJECTS.
 #
 # Basecoat's shadcn variables (--background, --accent, --muted, --radius ...)
 # collide with ours, so every one is renamed to --bc-*; ui/css/_basecoat-theme.css
@@ -12,6 +12,8 @@ VERSION="${BASECOAT_VERSION:-1.5.1}"
 COMPONENTS="accordion button tabs select dialog dropdown-menu popover"
 SCRIPTS="basecoat tabs select dropdown-menu accordion"
 STYLE="vega"
+# projects that serve /static/basecoat/ (each embeds its own copy)
+PROJECTS="showcase newsletter"
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 tw="$root/bin/tailwindcss"
@@ -73,8 +75,10 @@ PY
   "$tw" -i "$pkg/dist/pilot-entry.css" -o - --minify 2>/dev/null
 } >| "$root/ui/css/_basecoat.css"
 
-dest="$root/projects/showcase/assets/static/basecoat"
-mkdir -p "$dest"
-for s in $SCRIPTS; do cp "$pkg/dist/js/$s.min.js" "$dest/$s.min.js"; done
-cp "$pkg/LICENSE.md" "$dest/LICENSE.md"
-echo "basecoat $VERSION: $(wc -c < "$root/ui/css/_basecoat.css") bytes css, $(ls "$dest" | wc -l) files in $dest"
+for proj in $PROJECTS; do
+  dest="$root/projects/$proj/assets/static/basecoat"
+  mkdir -p "$dest"
+  for s in $SCRIPTS; do cp "$pkg/dist/js/$s.min.js" "$dest/$s.min.js"; done
+  cp "$pkg/LICENSE.md" "$dest/LICENSE.md"
+done
+echo "basecoat $VERSION: $(wc -c < "$root/ui/css/_basecoat.css") bytes css, scripts in: $PROJECTS"

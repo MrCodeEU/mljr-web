@@ -59,7 +59,7 @@ func TestSelectSelectedAndLabel(t *testing.T) {
 
 func TestMenuAndAccordion(t *testing.T) {
 	out := render(t, DropdownMenu("m", "Menu", MenuItem("Go", "/x"), MenuSeparator(), MenuItem("Out", "")))
-	for _, want := range []string{`class="dropdown-menu"`, `role="menu"`, `<a role="menuitem" tabindex="-1" href="/x">Go</a>`, `<hr role="separator">`, `<div role="menuitem">Out</div>`} {
+	for _, want := range []string{`class="dropdown-menu"`, `role="menu"`, `<a tabindex="-1" href="/x" role="menuitem">Go</a>`, `<hr role="separator">`, `<div role="menuitem">Out</div>`} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in %s", want, out)
 		}
@@ -74,5 +74,34 @@ func TestScriptsOrder(t *testing.T) {
 	out := render(t, Scripts())
 	if strings.Index(out, "basecoat.min.js") > strings.Index(out, "tabs.min.js") || strings.Contains(out, "<script>") {
 		t.Errorf("core script must come first and all must be external: %s", out)
+	}
+}
+
+func TestItemVariants(t *testing.T) {
+	out := render(t, Item(ItemProps{Label: "Delete", Icon: h.Span(g.Text("i")), Danger: true, OnClick: "go()"}))
+	for _, want := range []string{`role="menuitem"`, `data-variant="danger"`, `data-on:click="go()"`, `<span>i</span>Delete`} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in %s", want, out)
+		}
+	}
+	row := render(t, Item(ItemProps{Href: "/g", Content: h.B(g.Text("row")), Label: "ignored"}))
+	if strings.Contains(row, "ignored") || !strings.Contains(row, "<b>row</b>") {
+		t.Errorf("Content must replace Icon+Label: %s", row)
+	}
+}
+
+func TestDropdownNodeAlignAndLabel(t *testing.T) {
+	out := render(t, DropdownMenuNode("m", h.Span(g.Text("av")), "ghost", "end", "Account", MenuItem("x", "")))
+	for _, want := range []string{`data-variant="ghost"`, `aria-label="Account"`, `data-align="end"`, `<span>av</span>`} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in %s", want, out)
+		}
+	}
+}
+
+func TestDialogSizeAndOptionalDescription(t *testing.T) {
+	out := render(t, Dialog(DialogProps{ID: "d", Trigger: "Open", Title: "T", Size: "lg"}, nil, nil))
+	if !strings.Contains(out, `data-size="lg"`) || strings.Contains(out, "aria-describedby") {
+		t.Errorf("size/description wrong: %s", out)
 	}
 }

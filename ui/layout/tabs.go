@@ -1,7 +1,7 @@
 package layout
 
 import (
-	"fmt"
+	"mljr-web/ui/basecoat"
 
 	g "maragu.dev/gomponents"
 	h "maragu.dev/gomponents/html"
@@ -14,50 +14,29 @@ type Tab struct {
 }
 
 type TabsProps struct {
-	Signal  string // Datastar signal name (default "tab")
+	Signal  string // id prefix, unique per page (default "tab"); kept for source compatibility
 	Default string // default active slug (defaults to first tab)
 	Attrs   []g.Node
 }
 
-// Tabs renders a Datastar-driven tabbed panel. Signal switches the active tab.
+// Tabs renders an accessible tablist (Basecoat): roving focus, arrow keys,
+// Home/End. The page needs basecoat scripts (layout.PageProps.Basecoat).
 func Tabs(p TabsProps, tabs []Tab) g.Node {
-	if p.Signal == "" {
-		p.Signal = "tab"
+	id := p.Signal
+	if id == "" {
+		id = "tab"
 	}
-	defaultSlug := p.Default
-	if defaultSlug == "" && len(tabs) > 0 {
-		defaultSlug = tabs[0].Slug
-	}
-
-	sig := p.Signal
-	buttons := make([]g.Node, len(tabs))
-	panels := make([]g.Node, len(tabs))
-
+	active := 0
+	bt := make([]basecoat.Tab, len(tabs))
 	for i, t := range tabs {
-		slug := t.Slug
-		isDefault := slug == defaultSlug
-		activeExpr := fmt.Sprintf(`$%s===%q`, sig, slug)
-
-		buttons[i] = h.Button(
-			g.Attr("data-component", "tab-btn"),
-			g.Attr("data-attr", fmt.Sprintf(`{"data-state":%s?"active":""}`, activeExpr)),
-			g.Attr("data-on:click", fmt.Sprintf(`$%s=%q`, sig, slug)),
-			h.Type("button"),
-			g.Text(t.Label),
-		)
-		panels[i] = h.Div(
-			g.Attr("data-component", "tab-panel"),
-			g.Attr("data-show", activeExpr),
-			g.If(!isDefault, h.Style("display:none")),
-			t.Body,
-		)
+		if t.Slug == p.Default {
+			active = i
+		}
+		bt[i] = basecoat.Tab{Label: t.Label, Panel: t.Body}
 	}
-
-	return h.Div(
-		g.Attr("data-component", "tabs"),
-		g.Attr("data-signals", fmt.Sprintf(`{%s:%q}`, sig, defaultSlug)),
-		g.Group(p.Attrs),
-		h.Div(g.Attr("data-component", "tab-list"), g.Group(buttons)),
-		h.Div(g.Attr("data-component", "tab-panels"), g.Group(panels)),
-	)
+	n := basecoat.Tabs(id, active, bt...)
+	if len(p.Attrs) == 0 {
+		return n
+	}
+	return h.Div(g.Group(p.Attrs), n)
 }

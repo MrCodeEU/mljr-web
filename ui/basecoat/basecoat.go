@@ -65,6 +65,8 @@ type DialogProps struct {
 	Trigger     string // label of the button that opens the dialog
 	Title       string
 	Description string
+	Size        string // "sm", "md" (default) or "lg"
+	Attrs       []g.Node
 }
 
 // Dialog renders a trigger button and a native modal <dialog>. Clicking the
@@ -74,13 +76,13 @@ func Dialog(p DialogProps, body, footer g.Node) g.Node {
 		h.Button(h.Type("button"), h.Class("btn"), g.Attr("data-variant", "outline"),
 			g.Attr("data-on:click", fmt.Sprintf("document.getElementById('%s').showModal()", p.ID)),
 			g.Text(p.Trigger)),
-		h.Dialog(h.Class("dialog"), h.ID(p.ID),
-			g.Attr("aria-labelledby", p.ID+"-title"), g.Attr("aria-describedby", p.ID+"-description"),
+		h.Dialog(h.Class("dialog"), h.ID(p.ID), g.If(p.Size != "", g.Attr("data-size", p.Size)), g.Group(p.Attrs),
+			g.Attr("aria-labelledby", p.ID+"-title"), g.If(p.Description != "", g.Attr("aria-describedby", p.ID+"-description")),
 			g.Attr("data-on:click", "evt.target === el && el.close()"),
 			h.Div(
 				h.Header(
 					h.H2(h.ID(p.ID+"-title"), g.Text(p.Title)),
-					h.P(h.ID(p.ID+"-description"), g.Text(p.Description)),
+					g.If(p.Description != "", h.P(h.ID(p.ID+"-description"), g.Text(p.Description))),
 				),
 				g.If(body != nil, h.Section(body)),
 				g.If(footer != nil, h.Footer(footer)),
@@ -126,22 +128,56 @@ func Select(id, name, label, placeholder, selected string, opts ...Option) g.Nod
 // DropdownMenu renders a button that opens a menu of MenuItem, MenuLabel and
 // MenuSeparator nodes.
 func DropdownMenu(id, trigger string, items ...g.Node) g.Node {
+	return DropdownMenuNode(id, g.Text(trigger), "outline", "", "", items...)
+}
+
+// DropdownMenuNode is DropdownMenu with arbitrary trigger content (an avatar,
+// an icon), a button variant ("outline", "ghost", ...), an alignment ("end"
+// right-aligns the menu to the trigger) and an accessible name (required when
+// the trigger has no text).
+func DropdownMenuNode(id string, trigger g.Node, variant, align, label string, items ...g.Node) g.Node {
 	return h.Div(h.Class("dropdown-menu"), h.ID(id),
-		h.Button(h.Type("button"), h.Class("btn"), g.Attr("data-variant", "outline"), h.ID(id+"-trigger"),
+		h.Button(h.Type("button"), h.Class("btn"), g.Attr("data-variant", variant), h.ID(id+"-trigger"),
 			g.Attr("aria-haspopup", "menu"), g.Attr("aria-controls", id+"-menu"), g.Attr("aria-expanded", "false"),
-			g.Text(trigger)),
+			g.If(label != "", g.Attr("aria-label", label)), trigger),
 		h.Div(h.ID(id+"-popover"), g.Attr("data-popover"), g.Attr("aria-hidden", "true"),
+			g.If(align != "", g.Attr("data-align", align)),
 			h.Div(g.Attr("role", "menu"), h.ID(id+"-menu"), g.Attr("aria-labelledby", id+"-trigger"), g.Group(items))),
 	)
 }
 
-// MenuItem is a menu entry; with a non-empty href it renders as a link.
-func MenuItem(label, href string) g.Node {
-	if href != "" {
-		return h.A(g.Attr("role", "menuitem"), g.Attr("tabindex", "-1"), h.Href(href), g.Text(label))
-	}
-	return h.Div(g.Attr("role", "menuitem"), g.Text(label))
+// ItemProps describes a menu entry. Content replaces Icon and Label when set
+// (a richer row). OnClick is a Datastar expression; Basecoat closes the menu
+// after the click on its own.
+type ItemProps struct {
+	Label   string
+	Href    string // renders a link when set
+	Icon    g.Node
+	Content g.Node
+	OnClick string
+	Danger  bool
 }
+
+// Item renders a menu entry.
+func Item(p ItemProps) g.Node {
+	body := p.Content
+	if body == nil {
+		body = g.Group{p.Icon, g.Text(p.Label)}
+	}
+	attrs := []g.Node{
+		g.Attr("role", "menuitem"),
+		g.If(p.Danger, g.Attr("data-variant", "danger")),
+		g.If(p.OnClick != "", g.Attr("data-on:click", p.OnClick)),
+		body,
+	}
+	if p.Href != "" {
+		return h.A(append([]g.Node{g.Attr("tabindex", "-1"), h.Href(p.Href)}, attrs...)...)
+	}
+	return h.Div(attrs...)
+}
+
+// MenuItem is a menu entry; with a non-empty href it renders as a link.
+func MenuItem(label, href string) g.Node { return Item(ItemProps{Label: label, Href: href}) }
 
 // MenuLabel is a non-interactive group heading inside a menu.
 func MenuLabel(label string) g.Node {

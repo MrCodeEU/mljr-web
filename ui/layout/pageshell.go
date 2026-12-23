@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"mljr-web/ui/basecoat"
 	"mljr-web/ui/token"
 
 	g "maragu.dev/gomponents"
@@ -20,6 +21,10 @@ type PageProps struct {
 	// LockTheme ignores a theme stored in localStorage, so a site that ships a
 	// single theme isn't overridden by a visitor's old choice. Mode still persists.
 	LockTheme bool
+	// Basecoat loads the Basecoat behaviour scripts (tabs, menus, selects); set it on
+	// pages that render layout.Tabs, overlay.Dropdown or basecoat widgets. The
+	// project must serve /static/basecoat/.
+	Basecoat bool
 	// AutoMode follows prefers-color-scheme when the visitor has no stored mode.
 	AutoMode bool
 }
@@ -76,6 +81,7 @@ func PageShell(p PageProps, body ...g.Node) g.Node {
 				// (the v1.0.2 bundle uses ES module export{}).
 				h.Script(g.Raw(prepaint)),
 				h.Script(h.Type("module"), h.Src(p.JSPath)),
+				g.If(p.Basecoat, basecoat.Scripts()),
 				g.Group(p.HeadExtra),
 			),
 			h.Body(
