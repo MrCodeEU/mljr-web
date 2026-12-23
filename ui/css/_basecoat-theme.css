@@ -50,7 +50,8 @@
   :root .tabs > [role="tablist"] > [role="tab"][aria-selected="true"] { background: var(--ink); color: var(--bg); box-shadow: inset 0 3px 0 rgba(0, 0, 0, .35); }
   :root .tabs > [role="tabpanel"] { border: 1.5px solid var(--ink); margin-top: -1.5px; padding: 1rem; }
 
-  :root dialog.dialog { border: 1.5px solid var(--ink); border-radius: 0; box-shadow: 6px 6px 0 var(--ink); background: var(--bg); color: var(--ink); }
+  /* the visible box is the dialog's child; <dialog> itself is a transparent wrapper */
+  :root dialog.dialog > * { border: 1.5px solid var(--ink); border-radius: 0; box-shadow: 6px 6px 0 var(--ink); background: var(--bg); color: var(--ink); }
   :root [data-popover] { border: 1.5px solid var(--ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ink); background: var(--bg); }
   :root .select [role="option"][aria-selected="true"] { background: var(--ink); color: var(--bg); }
   :root .select [role="option"]:hover, :root .select [role="option"][data-active="true"],
