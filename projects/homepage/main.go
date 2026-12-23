@@ -90,6 +90,9 @@ func main() {
 	e.GET("/lab", func(c echo.Context) error {
 		return web.Render(c, 200, pages.Lab(web.Lang(c), analytics))
 	})
+	e.GET("/works", func(c echo.Context) error {
+		return web.Render(c, 200, pages.Works(dataStore.Current(), web.Lang(c), analytics))
+	})
 	e.GET("/activity", func(c echo.Context) error {
 		return web.Render(c, 200, pages.Activity(dataStore.Current(), web.Lang(c), analytics))
 	})
@@ -183,6 +186,7 @@ func main() {
 		add("/cv", "monthly", "0.8")
 		add("/lab", "monthly", "0.6")
 		add("/activity", "weekly", "0.5")
+		add("/works", "weekly", "0.7")
 		add("/notes", "monthly", "0.6")
 		add("/tools", "monthly", "0.5")
 		add("/notes/zero-trust", "monthly", "0.7")

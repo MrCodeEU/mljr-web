@@ -90,6 +90,9 @@ func ZeroTrustNote(d hpdata.SiteData, lang string, a AnalyticsConfig) g.Node {
 		{tr(lang, "Der Identity Provider wird kritisch", "The identity provider becomes critical"),
 			tr(lang, "Fällt er aus, kommt man nur noch über den Notfallzugang hinein. Er bekommt deshalb dieselbe Sorgfalt beim Wiederaufbau wie der Controller.",
 				"When it is down, only break-glass access gets in. So it gets the same rebuild care as the controller.")},
+		{tr(lang, "Tailscale bleibt als Notfallzugang", "Tailscale stays as emergency access"),
+			tr(lang, "Der Plan sah vor, es am Ende überall zu entfernen. Es trägt keinen Verkehr mehr, bleibt aber installiert: Fällt das Overlay aus, ist es der eine Weg hinein, der nicht von Ziti abhängt.",
+				"The plan was to remove it everywhere at the end. It carries no traffic any more but stays installed: when the overlay is down, it is the one way in that does not depend on Ziti.")},
 	}
 
 	title := tr(lang, "Von Tailscale zu OpenZiti", "From Tailscale to OpenZiti")

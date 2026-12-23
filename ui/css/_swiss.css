@@ -155,9 +155,12 @@
   }
   [data-component="swiss-pill"] {
     display: inline-flex; align-items: center; gap: .3rem; font-family: var(--font-mono); font-size: .68rem; font-weight: 700;
-    text-transform: uppercase; padding: .15rem .45rem; border: 1px solid var(--line); line-height: 1.3;
+    text-transform: uppercase; padding: .15rem 0; line-height: 1.3; color: var(--muted);
   }
-  [data-component="swiss-pills"] { display: flex; flex-wrap: wrap; gap: .3rem; }
+  /* tags are information, not controls: flat muted text, no box, no shadow */
+  [data-component="swiss-cell"]:is([data-variant="block"], [data-variant="second"], [data-variant="third"], [data-variant="ink"]) [data-component="swiss-pill"] { color: inherit; }
+  [data-component="swiss-kicker"] a { text-decoration: underline; text-underline-offset: .2em; }
+  [data-component="swiss-pills"] { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
 
   @media (max-width: 1024px) {
     [data-component="swiss-section"] > [data-slot="anchor"] {
@@ -206,17 +209,22 @@
   }
   [data-component="swiss-btn"] {
     font-family: var(--font-mono); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
-    padding: .35rem .6rem; background: transparent; color: var(--ink); border: 1px solid var(--line);
+    padding: .35rem .6rem; background: var(--bg); color: var(--ink); border: 1.5px solid var(--ink);
     cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: .35rem; line-height: 1.2;
+    /* raised key: a hard offset shadow says "press me" before any hover; it sinks when pressed */
+    box-shadow: 3px 3px 0 var(--key-edge, var(--ink)); transition: transform .06s, box-shadow .06s;
   }
-  [data-component="swiss-btn"][aria-pressed="true"], [data-component="swiss-btn"][aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  [data-component="swiss-btn"]:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--key-edge, var(--ink)); }
+  [data-component="swiss-btn"][aria-pressed="true"], [data-component="swiss-btn"][aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); transform: translate(3px, 3px); box-shadow: 0 0 0 var(--key-edge, var(--ink)); }
   [data-component="swiss-btn"]:hover:not(:disabled) { background: var(--act); color: var(--act-fg); border-color: var(--act-fg); }
-  [data-component="swiss-btn"][data-variant="primary"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  [data-component="swiss-btn"][data-variant="primary"] { background: var(--accent); color: var(--accent-ink); border-color: var(--ink); }
   [data-component="swiss-btn"][data-variant="primary"]:hover { background: var(--act); color: var(--act-fg); border-color: var(--act-fg); }
-  [data-component="swiss-cell"]:is([data-variant="block"], [data-variant="second"], [data-variant="third"], [data-variant="ink"]) [data-component="swiss-btn"]:not([data-variant="primary"]):not(:hover) { color: inherit; border-color: currentColor; background: transparent; }
-  [data-component="swiss-btn"]:disabled { opacity: .4; cursor: not-allowed; background: transparent; color: var(--ink); }
-  [data-component="swiss-segmented"] { display: inline-flex; }
+  [data-component="swiss-cell"]:is([data-variant="block"], [data-variant="second"], [data-variant="third"], [data-variant="ink"]) [data-component="swiss-btn"]:not([data-variant="primary"]):not(:hover) { color: inherit; border-color: currentColor; background: transparent; --key-edge: currentColor; }
+  [data-component="swiss-btn"]:disabled { opacity: .4; cursor: not-allowed; background: transparent; color: var(--ink); box-shadow: none; }
+  /* a segmented group is one raised key: the shadow sits on the group, the segments are flat and the selected one is filled */
+  [data-component="swiss-segmented"] { display: inline-flex; box-shadow: 3px 3px 0 var(--ink); }
   [data-component="swiss-segmented"] > * + * { border-left: none; }
+  [data-component="swiss-segmented"] > [data-component="swiss-btn"], [data-component="swiss-segmented"] > [data-component="swiss-btn"]:is(:active, [aria-pressed="true"], [aria-current]) { box-shadow: none; transform: none; }
 
   [data-component="colophon"] [data-slot="skip"] { position: absolute; left: var(--swiss-gutter); top: -100px; z-index: 300; padding: .5rem .8rem; background: var(--act); color: var(--act-fg); font-family: var(--font-mono); font-size: .8rem; font-weight: 700; }
   [data-component="colophon"] [data-slot="skip"]:focus { top: .5rem; }
@@ -236,7 +244,12 @@
     font-family: var(--font-mono); font-size: .62rem; font-weight: 700; text-transform: uppercase;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  [data-component="ruler"] a[aria-current] { box-shadow: inset 0 -3px 0 var(--ink); }
+  /* each segment is a key: lower edge at rest, sunk (top shade, no edge) when it is the current section */
+  [data-component="ruler"] a::after { content: ""; position: absolute; left: 3px; right: 3px; bottom: 0; height: 3px; background: var(--ink); z-index: 2; }
+  [data-component="ruler"] a[aria-current]::after { display: none; }
+  [data-component="ruler"] a[aria-current]::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(0,0,0,.35); z-index: 2; }
+  [data-component="ruler"] [data-slot="txt"] { padding-bottom: 3px; }
+  [data-component="ruler"] a:active [data-slot="txt"] { transform: translateY(3px); padding-bottom: 0; }
   [data-component="colophon"] [data-slot="register-btn"] { display: none; }
   /* narrower screens: the name, not the number, says where a segment leads */
   @media (max-width: 1799px) {

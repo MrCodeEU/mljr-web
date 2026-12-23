@@ -29,6 +29,12 @@ component CSS in `ui/css/_swiss.css`, components in `ui/swiss/` and
 - **Yellow means "you can act".** `--act` (#ffd400) is reserved for hover and
   focus of interactive things (buttons, tabs, links, pager squares, focus
   rings). Never use it as a decorative or data colour.
+- **Clickable must look clickable at rest.** Yellow only answers a hover or
+  focus; it is never the only cue. At rest a control is either a *raised key*
+  (hard offset shadow, or a thick lower edge for tabs, strips and map stops;
+  it sinks when pressed or selected) or an underlined link. Tags and other
+  information (`swiss.Pill`) are flat muted text with no box and no shadow, so
+  nothing that does nothing looks pressable.
 - **Accessibility is not optional.** Every text pair ≥ 4.5:1, graphics ≥ 3:1,
   in light *and* dark. Animations stop under `prefers-reduced-motion`.
 

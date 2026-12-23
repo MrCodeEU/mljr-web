@@ -188,19 +188,20 @@ const hoodCSS = `
 .hood-figs dt { font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
 .hood-figs dd { margin: .2rem 0 0; font-size: clamp(2rem, 3.5vw, 3.2rem); font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
 .sheet-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ink); }
-.sheet-tab { all: unset; cursor: pointer; display: flex; gap: .5rem; align-items: baseline; padding: .7rem 1rem; font-weight: 700; font-size: .85rem; box-shadow: 1px 0 0 var(--ink); }
+.sheet-tab { all: unset; cursor: pointer; display: flex; gap: .5rem; align-items: baseline; padding: .7rem 1rem calc(.7rem + 3px); font-weight: 700; font-size: .85rem; background: var(--bg); box-shadow: 1px 0 0 var(--ink), inset 3px 0 0 var(--bg), inset -3px 0 0 var(--bg), inset 0 -3px 0 var(--ink); }
+.sheet-tab:active { padding-top: calc(.7rem + 3px); padding-bottom: .7rem; box-shadow: 1px 0 0 var(--ink); }
 .sheet-tab-n { font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
 .sheet-tab::after { content: "▸"; width: 1.1rem; height: 1.1rem; display: inline-grid; place-items: center; font-size: .65rem; background: var(--act); color: var(--act-fg); }
 .sheet-tab[aria-pressed="true"]::after { content: "●"; color: inherit; background: none; }
 .sheet-tab:not([aria-pressed="true"]):hover { background: var(--act); color: var(--act-fg); }
 .sheet-tab:not([aria-pressed="true"]):hover .sheet-tab-n { color: inherit; }
 .sheet-tabs .tab-lead { flex-direction: row; align-items: center; gap: .75rem; padding-block: 0; }
-.sheet-tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.sheet-tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: 1px 0 0 var(--ink), inset 0 3px 0 rgba(0,0,0,.35); }
 .sheet-tab[aria-pressed="true"] .sheet-tab-n { color: inherit; }
 .sheet-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .sheet { background: var(--surface-2); }
 .sheet-head { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem var(--swiss-pad); font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--rule-subtle); }
-.sheet-head code { text-transform: none; color: var(--main-text); }
+.sheet-head code { min-width: 0; overflow-wrap: anywhere; text-align: right; text-transform: none; color: var(--main-text); }
 .sheet-body { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; }
 .pc { margin: 0; padding: 1rem 0; overflow-x: auto; font-family: var(--font-mono); font-size: .78rem; line-height: 1.6; tab-size: 4; }
 .pc code { display: block; min-width: max-content; counter-reset: pc; }

@@ -492,6 +492,9 @@ func migrationStatus(mig *hpdata.MigrationContent, lang string) string {
 			done++
 		}
 	}
+	if done == len(mig.Phases) {
+		return tr(lang, "Abgeschlossen: alle Phasen erledigt", "Complete: every phase done")
+	}
 	return fmt.Sprintf(tr(lang, "%d von %d Phasen erledigt", "%d of %d phases done"), done, len(mig.Phases))
 }
 
@@ -571,7 +574,7 @@ const leitstandCSS = `
 .af-num { font-size: 2.4rem; font-weight: 900; letter-spacing: -0.05em; line-height: .85; }
 .af-title { font-size: 1.05rem; letter-spacing: -0.02em; }
 .af-arrow { align-self: center; font-size: 1.6rem; font-weight: 900; }
-.mono-block [data-component="swiss-pill"], .mono-ink [data-component="swiss-pill"], .mono-second [data-component="swiss-pill"], .mono-third [data-component="swiss-pill"] { border-color: currentColor; }
+.mono-block [data-component="swiss-pill"], .mono-ink [data-component="swiss-pill"], .mono-second [data-component="swiss-pill"], .mono-third [data-component="swiss-pill"] { color: inherit; }
 .af-planes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin-top: .4rem; }
 .af-plane { border: 1px solid var(--ink); padding: .75rem; display: grid; gap: .35rem; }
 .af-plane p { margin: 0; font-size: .9rem; }
@@ -584,7 +587,7 @@ const leitstandCSS = `
 .zt > summary:focus-visible { outline: 3px solid var(--act); outline-offset: -3px; }
 .zt-title { font-weight: 900; font-size: 1.05rem; letter-spacing: -0.02em; text-transform: uppercase; }
 .zt-status { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--main-text); }
-.zt-open { margin-left: auto; font-family: var(--font-mono); font-size: 1.2rem; font-weight: 700; line-height: 1; }
+.zt-open { margin-left: auto; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border: 1.5px solid var(--act-fg); background: var(--act); color: var(--act-fg); box-shadow: 2px 2px 0 var(--act-fg); font-family: var(--font-mono); font-size: 1.2rem; font-weight: 700; line-height: 1; }
 .zt[open] .zt-open { transform: rotate(45deg); }
 .zt-body { padding: 0 var(--swiss-pad) var(--swiss-pad); }
 .zt-intro { margin: 0 0 .75rem; max-width: 70ch; font-size: .9rem; }

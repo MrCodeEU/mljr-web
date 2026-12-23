@@ -61,7 +61,8 @@ func siteActions(lang string) []g.Node {
 			g.Attr("data-attr:aria-pressed", `$mode === 'dark' ? 'true' : 'false'`),
 			g.Attr("aria-label", tr(lang, "Dunkelmodus", "Dark mode")),
 		},
-			h.Span(g.Attr("data-text", `$mode === 'dark' ? '`+tr(lang, "Hell", "Light")+`' : '`+tr(lang, "Dunkel", "Dark")+`'`), g.Text(tr(lang, "Dunkel", "Dark"))),
+			// a toggle: the label stays, aria-pressed (shown as a sunk key) carries the state
+			g.Text(tr(lang, "Dunkel", "Dark")),
 		),
 	}
 }
@@ -165,7 +166,7 @@ const homepageCSS = subCSS + bauhausCSS + `
 .ft-brand p { margin: .75rem 0 0; max-width: 32ch; color: var(--muted); }
 .ft-title { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 .6rem; padding-bottom: .45rem; border-bottom: 1px solid var(--ink); }
 .ft-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-.ft-col a { color: inherit; text-decoration: none; }
+.ft-col a { color: inherit; display: inline-block; padding-block: .2rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .ft-col a:hover { color: var(--main-text); text-decoration: underline; }
 .ft-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; border-top: 1px solid var(--ink); padding: .75rem 0 1.5rem; font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 @media (max-width: 1024px) {
@@ -210,7 +211,8 @@ const homeCSS = `
 .hero-credo-sub { margin: 0; opacity: .85; font-size: .9rem; }
 .hero-award { display: flex; flex-direction: column; gap: .25rem; margin-top: auto; padding-top: .75rem; color: inherit; text-decoration: none; }
 .hero-award img { width: 100%; max-width: 20rem; height: auto; }
-.hero-award:hover [data-component], .hero-award:focus-visible [data-component] { text-decoration: underline; }
+.hero-award [data-component] { text-decoration: underline; text-underline-offset: .2em; }
+.hero-award:hover [data-component], .hero-award:focus-visible [data-component] { background: var(--act); color: var(--act-fg); }
 .hero-scroll { border-top: 1px solid currentColor; padding-top: .5rem; }
 .hero-photo { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-top: 1px solid var(--ink); }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; position: absolute; inset: 0; }

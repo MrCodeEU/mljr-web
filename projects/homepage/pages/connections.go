@@ -29,6 +29,10 @@ var connections = []connection{
 	{"/tools", "Werkzeuge", "Tools", "Kleine Werkzeuge, direkt im Browser benutzbar.", "Small tools you can use right in the browser."},
 }
 
+// works is /works: the index of every project. It is a page of its own, not
+// one of the Anschlüsse tracks, because the catalogue links to it.
+var works = connection{"/works", "Alle Werke", "All works", "Alle Projekte als Verzeichnis, mit Bildern und Links.", "Every project as an index, with images and links."}
+
 func (c connection) href(lang string) string { return tr(lang, "/de"+c.path, c.path) }
 
 func connectionsSection(p swiss.SectionProps, lang string) g.Node {
@@ -140,6 +144,18 @@ func Lab(lang string, a AnalyticsConfig) g.Node {
 	})
 }
 
+// Works is /works: every project in one folding index. The live tools are on
+// /tools and not repeated here.
+func Works(d hpdata.SiteData, lang string, a AnalyticsConfig) g.Node {
+	projects := append(d.FeaturedProjects(), d.AllProjects()...)
+	return subSheet(works, lang, a, []homeSection{
+		{"works", "Verzeichnis", "Index", func(p swiss.SectionProps) g.Node {
+			p.Note = fmt.Sprintf(tr(lang, "%d Projekte. Zeile anklicken für Bilder, Text und Links.", "%d projects. Click a row for images, text and links."), len(projects))
+			return swiss.Section(p, swiss.GalleryScript(), projectIndex(projects, lang))
+		}},
+	})
+}
+
 // Activity is /activity: open-source and training numbers.
 func Activity(d hpdata.SiteData, lang string, a AnalyticsConfig) g.Node {
 	return subSheet(connections[1], lang, a, []homeSection{
@@ -162,6 +178,10 @@ func subSheet(c connection, lang string, a AnalyticsConfig, all []homeSection) g
 		}
 		return rowSection(p, rows)
 	}})
+	back := struct{ anchor, de, en string }{"#anschluesse", "Anschlüsse", "Connections"}
+	if c.path == works.path {
+		back = struct{ anchor, de, en string }{"#projects", "Werkkatalog", "Catalogue"}
+	}
 	nodes, items := renderSheet(all)
 	nav := swiss.ColophonProps{
 		BrandHref: home,
@@ -188,9 +208,9 @@ func subSheet(c connection, lang string, a AnalyticsConfig, all []homeSection) g
 		swiss.Colophon(nav),
 		h.Div(h.ID("page"),
 			swiss.Page("sheet",
-				h.Main(h.ID("main"),
+				h.Main(h.ID("main"), g.Attr("aria-label", name),
 					h.Div(h.Class("sub-page conn-intro"),
-						subHead(home+"#anschluesse", tr(lang, "Anschlüsse", "Connections"), 3),
+						subHead(home+back.anchor, tr(lang, back.de, back.en), 3),
 						h.Div(h.Class("sub-body"),
 							h.H1(g.Text(name)),
 							h.P(h.Class("sub-lede"), g.Text(text)),

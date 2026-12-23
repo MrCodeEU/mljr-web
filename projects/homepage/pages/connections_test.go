@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"io"
 	"strings"
 	"testing"
 
@@ -67,5 +68,38 @@ func TestHomeOmitsLiveTools(t *testing.T) {
 	}
 	if strings.Contains(strings.ToLower(b.String()), "zz") {
 		t.Error("home still lists a live tool")
+	}
+}
+
+// The catalogue keeps plates and three small plates; the index of every
+// project is on /works.
+func TestWorksIndex(t *testing.T) {
+	var d hpdata.SiteData
+	for i, name := range []string{"Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta"} {
+		d.GitHub = append(d.GitHub, hpdata.Project{ID: name, Name: name, Featured: i < 2})
+	}
+	render := func(n interface{ Render(w io.Writer) error }) string {
+		var b strings.Builder
+		if err := n.Render(&b); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
+	home := render(Home(d, "en", AnalyticsConfig{}, homelab.Sample()))
+	works := render(Works(d, "de", AnalyticsConfig{}))
+
+	if strings.Contains(home, `class="idx-row"`) {
+		t.Error("home still renders the folding index")
+	}
+	if !strings.Contains(home, `href="/works"`) {
+		t.Error("catalogue does not link to /works")
+	}
+	if got := strings.Count(works, `class="idx-row"`); got != 8 {
+		t.Errorf("/works lists %d projects, want 8", got)
+	}
+	for _, w := range []string{`<h1`, `href="/de/lab"`, `href="/de/tools"`} {
+		if !strings.Contains(works, w) {
+			t.Errorf("/works missing %q", w)
+		}
 	}
 }

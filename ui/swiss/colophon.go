@@ -44,10 +44,11 @@ func Colophon(p ColophonProps) g.Node {
 		txt := func() g.Node {
 			return h.Span(g.Attr("data-slot", "txt"),
 				h.Span(g.Attr("data-slot", "num"), g.Text(it.Num)),
+				g.Text(" "),
 				h.Span(g.Attr("data-slot", "label"), g.Text(it.Label)),
 			)
 		}
-		return h.Li(h.A(h.Href("#"+it.ID), g.Attr("data-nav", it.ID), g.Attr("aria-label", it.Num+" "+it.Label),
+		return h.Li(h.A(h.Href("#"+it.ID), g.Attr("data-nav", it.ID),
 			txt(),
 			h.Span(g.Attr("data-slot", "fill"), g.Attr("aria-hidden", "true"), txt()),
 		))

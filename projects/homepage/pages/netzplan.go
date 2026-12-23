@@ -2,6 +2,7 @@ package pages
 
 import (
 	"fmt"
+	"html"
 	"math"
 	"slices"
 	"strings"
@@ -56,7 +57,7 @@ var netStops = []netStop{
 	{"homelab", [2]string{"Homelab", "Automation"}, 10, 1, 2, "gs", "", "homelab-automation"},
 	{"mljr", [2]string{"mljr.eu", ""}, 11, 0, 1, "gw", "", "mljr-web"},
 	{"glucava", [2]string{"Glucava", ""}, 12, 1, 1, "g", "", "glucava"},
-	{"msc", [2]string{"JKU", "Security MSc"}, 6, 2, 2, "s", "jku-master", ""},
+	{"msc", [2]string{"JKU MSc", "Security"}, 6, 2, 2, "s", "jku-master", ""},
 	{"faceauth", [2]string{"Face Auth", ""}, 7, 2, 2, "s", "", "face-auth"},
 	{"landooe", [2]string{"Land OÖ", ""}, 12, 2, 2, "s", "land-ooe-security", ""},
 	{"bosch", [2]string{"Bosch", ""}, 6, 0, 0, "w", "bosch-intern-2023", ""},
@@ -268,12 +269,12 @@ func netSVG(tl map[string]hpdata.TimelineItem, projects map[string]hpdata.Projec
 		if len(st.lines) > 1 {
 			cls += " nz-x"
 		}
-		fmt.Fprintf(&b, `<g class="%s" data-lines="%s" data-tab="%s" role="button" tabindex="0" aria-pressed="%v" aria-label="%s">`,
-			cls, strings.Join(strings.Split(st.lines, ""), " "), st.key, st.key == first, title)
 		labels := []string{st.label[0]}
 		if st.label[1] != "" {
 			labels = append(labels, st.label[1])
 		}
+		fmt.Fprintf(&b, `<g class="%s" data-lines="%s" data-tab="%s" role="button" tabindex="0" aria-pressed="%v" aria-label="%s">`,
+			cls, strings.Join(strings.Split(st.lines, ""), " "), st.key, st.key == first, html.EscapeString(strings.Join(labels, " ")+" "+meta+", "+title))
 		ly := y2 + 32 // below the lowest track …
 		if st.row == 0 {
 			ly = y1 - 26 - float64(len(labels))*14 // … or above the top row
@@ -281,6 +282,8 @@ func netSVG(tl map[string]hpdata.TimelineItem, projects map[string]hpdata.Projec
 		t0 := math.Min(y1-12, ly-14)
 		t1 := math.Max(y2+12, ly+float64(len(labels))*14+4)
 		fmt.Fprintf(&b, `<rect class="nz-hit" x="%.1f" y="%.1f" width="%.0f" height="%.1f"/>`, cx-colW/2, t0, colW, t1-t0)
+		// the label is the raised key; the hit area above stays invisible so the track shows through
+		fmt.Fprintf(&b, `<rect class="nz-key" x="%.1f" y="%.1f" width="%.0f" height="%.1f"/>`, cx-colW/2+5, ly-13, colW-10, float64(len(labels))*14+16)
 		if y2 > y1 {
 			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="24" height="%.1f" rx="12" class="nz-mark"/>`, cx-12, y1-12, y2-y1+24)
 		} else {
@@ -288,13 +291,13 @@ func netSVG(tl map[string]hpdata.TimelineItem, projects map[string]hpdata.Projec
 		}
 		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" class="nz-n">`, cx, ly)
 		for i, l := range labels {
-			dy := 0
+			dy, sep := 0, ""
 			if i > 0 {
-				dy = 14
+				dy, sep = 14, " " // a space between lines keeps the accessible text readable
 			}
-			fmt.Fprintf(&b, `<tspan x="%.1f" dy="%d">%s</tspan>`, cx, dy, l)
+			fmt.Fprintf(&b, `%s<tspan x="%.1f" dy="%d">%s</tspan>`, sep, cx, dy, l)
 		}
-		fmt.Fprintf(&b, `</text><text x="%.1f" y="%.1f" class="nz-y">%s</text></g>`, cx, ly+float64(len(labels)-1)*14+14, meta)
+		fmt.Fprintf(&b, `</text> <text x="%.1f" y="%.1f" class="nz-y">%s</text></g>`, cx, ly+float64(len(labels)-1)*14+14, meta)
 	}
 	b.WriteString(`</svg>`)
 	return b.String()
@@ -436,11 +439,14 @@ html[data-mode="dark"] #nz { --nz-h: #ff8a2a; --nz-g: #5f80ff; }
 .nz-mark { fill: var(--bg); stroke: var(--ink); stroke-width: 3; transition: fill .15s; }
 .nz-x .nz-mark { stroke-width: 4; }
 .nz-hit { fill: transparent; }
-.nz-stop:hover .nz-hit { fill: var(--act); }
+.nz-key { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; filter: drop-shadow(0 3px 0 var(--ink)); transition: transform .06s; }
+.nz-stop:active .nz-key { transform: translateY(3px); filter: none; }
+.nz-stop[aria-pressed="true"] .nz-key { filter: none; stroke: var(--accent); stroke-width: 3; }
+.nz-stop:hover .nz-key { fill: var(--act); }
 .nz-stop:hover text { fill: var(--act-fg); }
 .nz-stop:hover .nz-mark, .nz-stop:focus-visible .nz-mark { stroke-width: 5; }
 .nz-stop[aria-pressed="true"] .nz-mark { fill: var(--accent); }
-.nz-stop:focus-visible .nz-hit { fill: var(--act); stroke: var(--ink); stroke-width: 2; }
+.nz-stop:focus-visible .nz-key { fill: var(--act); stroke: var(--ink); stroke-width: 2; }
 .nz-stop:focus-visible text { fill: var(--act-fg); }
 .nz-n { font-family: var(--font-body); font-size: 13px; font-weight: 800; fill: var(--ink); text-anchor: middle; letter-spacing: -0.01em; }
 .nz-stop[aria-pressed="true"] .nz-n { fill: var(--main-text); }
@@ -473,10 +479,10 @@ html[data-mode="dark"] #nz { --nz-h: #ff8a2a; --nz-g: #5f80ff; }
 .ys-track { position: relative; height: 1.6rem; background: repeating-linear-gradient(to right, var(--rule-subtle) 0 1px, transparent 1px calc(100% / 12)); }
 .ys-axis .ys-track { height: 1.1rem; background: none; }
 .ys-axis .ys-track span { position: absolute; top: 0; font-family: var(--font-mono); font-size: .62rem; font-weight: 700; color: var(--muted); padding-left: 2px; border-left: 1px solid var(--rule-subtle); }
-.ys-bar { all: unset; box-sizing: border-box; position: absolute; top: 2px; bottom: 2px; cursor: pointer; background: var(--c); color: #fff; overflow: hidden; display: flex; align-items: center; padding: 0 .35rem; box-shadow: 0 0 0 1px var(--bg); }
+.ys-bar { all: unset; box-sizing: border-box; position: absolute; top: 2px; bottom: 2px; cursor: pointer; background: var(--c); color: #fff; overflow: hidden; display: flex; align-items: center; padding: 0 .35rem; box-shadow: 0 0 0 1px var(--bg), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -4px 0 rgba(0,0,0,.4); }
 .ys-bar span { font-family: var(--font-mono); font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ys-bar:hover { background: var(--act); color: var(--act-fg); outline: 1px solid var(--act-fg); z-index: 1; }
-.ys-bar[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 1px; z-index: 2; }
+.ys-bar[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 1px; z-index: 2; box-shadow: 0 0 0 1px var(--bg), inset 0 3px 0 rgba(0,0,0,.4); }
 .ys-bar:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 html[data-mode="dark"] .ys-bar { color: #0b0d16; }
 .ys-bar[style*="--nz-h"] { color: #0e0f14; }
