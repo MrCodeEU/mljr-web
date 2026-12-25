@@ -11,7 +11,7 @@ import (
 // cspTail is the part of the Content-Security-Policy shared by all responses.
 // script-src is prepended separately because it varies per response (hashes).
 const cspTail = "style-src 'self' 'unsafe-inline'; " +
-	"img-src 'self' data: https://*.tile.openstreetmap.org https://picsum.photos https://fastly.picsum.photos; " +
+	"img-src 'self' data: https://*.tile.openstreetmap.org; " +
 	"font-src 'self'; " +
 	"connect-src 'self'; " +
 	"media-src 'self'; " +
